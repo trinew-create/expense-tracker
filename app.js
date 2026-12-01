@@ -28,20 +28,32 @@
   const CATEGORIES = {
     expense: [
       { id: 'อาหาร', label: 'อาหาร', icon: '🍜', bg: 'bg-orange-100 text-orange-700' },
+      { id: 'กาแฟ/เครื่องดื่ม', label: 'กาแฟ/น้ำ', icon: '☕', bg: 'bg-amber-100 text-amber-700' },
       { id: 'เดินทาง', label: 'เดินทาง', icon: '🚆', bg: 'bg-sky-100 text-sky-700' },
+      { id: 'น้ำมัน/รถ', label: 'น้ำมัน/รถ', icon: '⛽', bg: 'bg-blue-100 text-blue-700' },
       { id: 'ช้อปปิ้ง', label: 'ช้อปปิ้ง', icon: '🛍️', bg: 'bg-pink-100 text-pink-700' },
-      { id: 'บิล/ค่าน้ำไฟ', label: 'บิล/ค่าน้ำไฟ', icon: '💡', bg: 'bg-amber-100 text-amber-700' },
-      { id: 'ที่พัก', label: 'ที่พัก', icon: '🏠', bg: 'bg-indigo-100 text-indigo-700' },
+      { id: 'ของใช้ในบ้าน', label: 'ของใช้บ้าน', icon: '🧴', bg: 'bg-cyan-100 text-cyan-700' },
+      { id: 'บิล/ค่าน้ำไฟ', label: 'บิล/น้ำไฟ', icon: '💡', bg: 'bg-yellow-100 text-yellow-700' },
+      { id: 'เน็ต/มือถือ', label: 'เน็ต/มือถือ', icon: '📱', bg: 'bg-indigo-100 text-indigo-700' },
+      { id: 'ที่พัก', label: 'ที่พัก', icon: '🏠', bg: 'bg-violet-100 text-violet-700' },
       { id: 'สุขภาพ', label: 'สุขภาพ', icon: '💊', bg: 'bg-emerald-100 text-emerald-700' },
+      { id: 'ความงาม', label: 'ความงาม', icon: '💇', bg: 'bg-fuchsia-100 text-fuchsia-700' },
       { id: 'บันเทิง', label: 'บันเทิง', icon: '🎬', bg: 'bg-purple-100 text-purple-700' },
+      { id: 'ท่องเที่ยว', label: 'ท่องเที่ยว', icon: '✈️', bg: 'bg-teal-100 text-teal-700' },
+      { id: 'การศึกษา', label: 'การศึกษา', icon: '📚', bg: 'bg-lime-100 text-lime-700' },
+      { id: 'สัตว์เลี้ยง', label: 'สัตว์เลี้ยง', icon: '🐾', bg: 'bg-rose-100 text-rose-700' },
       { id: 'อื่นๆ', label: 'อื่นๆ', icon: '📦', bg: 'bg-slate-100 text-slate-700' },
     ],
     income: [
       { id: 'เงินเดือน', label: 'เงินเดือน', icon: '💼', bg: 'bg-emerald-100 text-emerald-700' },
       { id: 'โบนัส', label: 'โบนัส', icon: '🎁', bg: 'bg-teal-100 text-teal-700' },
+      { id: 'ฟรีแลนซ์/เสริม', label: 'ฟรีแลนซ์', icon: '💻', bg: 'bg-sky-100 text-sky-700' },
       { id: 'ขายของ', label: 'ขายของ', icon: '🛒', bg: 'bg-lime-100 text-lime-700' },
-      { id: 'ลงทุน', label: 'ลงทุน', icon: '📈', bg: 'bg-cyan-100 text-cyan-700' },
-      { id: 'คืนเงิน', label: 'คืนเงิน', icon: '💸', bg: 'bg-sky-100 text-sky-700' },
+      { id: 'ลงทุน/ปันผล', label: 'ลงทุน/ปันผล', icon: '📈', bg: 'bg-cyan-100 text-cyan-700' },
+      { id: 'ดอกเบี้ย', label: 'ดอกเบี้ย', icon: '🏦', bg: 'bg-indigo-100 text-indigo-700' },
+      { id: 'ค่าเช่า', label: 'ค่าเช่า', icon: '🔑', bg: 'bg-violet-100 text-violet-700' },
+      { id: 'คืนเงิน', label: 'คืนเงิน', icon: '💸', bg: 'bg-blue-100 text-blue-700' },
+      { id: 'ของขวัญ/ได้มา', label: 'ของขวัญ', icon: '🧧', bg: 'bg-amber-100 text-amber-700' },
       { id: 'อื่นๆ', label: 'อื่นๆ', icon: '✨', bg: 'bg-slate-100 text-slate-700' },
     ],
   };
@@ -61,6 +73,7 @@
     selectedYear: now.getFullYear(),
     selectedMonth: now.getMonth(), // 0-11
     filterType: 'all', // 'all' | 'expense' | 'income'
+    filterCategory: 'all',
     isSyncing: false,
     editingId: null,
     pendingDeleteId: null,
@@ -94,6 +107,7 @@
     ratioBar: document.getElementById('ratioBar'),
 
     filterBtns: Array.from(document.querySelectorAll('.filter-btn')),
+    categoryFilterRow: document.getElementById('categoryFilterRow'),
     txList: document.getElementById('txList'),
     emptyState: document.getElementById('emptyState'),
     fabAddBtn: document.getElementById('fabAddBtn'),
@@ -108,10 +122,13 @@
     typeExpense: document.getElementById('typeExpense'),
     typeIncome: document.getElementById('typeIncome'),
     txAmount: document.getElementById('txAmount'),
+    quickAmountRow: document.getElementById('quickAmountRow'),
     txAmountError: document.getElementById('txAmountError'),
     categoryGrid: document.getElementById('categoryGrid'),
     txCategoryError: document.getElementById('txCategoryError'),
     txDate: document.getElementById('txDate'),
+    dateTodayBtn: document.getElementById('dateTodayBtn'),
+    dateYesterdayBtn: document.getElementById('dateYesterdayBtn'),
     txDateError: document.getElementById('txDateError'),
     txNote: document.getElementById('txNote'),
     txSubmitBtn: document.getElementById('txSubmitBtn'),
@@ -333,7 +350,8 @@
 
   function getCategoryMeta(type, categoryName) {
     const list = CATEGORIES[type] || CATEGORIES.expense;
-    const found = list.find((c) => c.id === categoryName);
+    const normalizedName = type === 'income' && categoryName === 'ลงทุน' ? 'ลงทุน/ปันผล' : categoryName;
+    const found = list.find((c) => c.id === normalizedName);
     if (found) return found;
     return {
       id: categoryName || 'อื่นๆ',
@@ -626,6 +644,7 @@
     const d = new Date(state.selectedYear, state.selectedMonth + delta, 1);
     state.selectedYear = d.getFullYear();
     state.selectedMonth = d.getMonth();
+    state.filterCategory = 'all';
     renderApp();
   }
 
@@ -711,11 +730,95 @@
     return groups;
   }
 
-  function renderTransactionList(monthItems) {
-    const filtered =
+  function renderCategoryFilterChips(monthItems) {
+    const typeFiltered =
       state.filterType === 'all'
         ? monthItems
         : monthItems.filter((tx) => tx.type === state.filterType);
+
+    const byCategory =
+      typeof Object.groupBy === 'function'
+        ? Object.groupBy(typeFiltered, (tx) => tx.category || 'อื่นๆ')
+        : groupByDateFallback(typeFiltered, (tx) => tx.category || 'อื่นๆ');
+
+    const entries = Object.keys(byCategory)
+      .map((catName) => {
+        const list = byCategory[catName] ?? [];
+        let total = 0;
+        for (const item of list) {
+          total += Number(item.amount) || 0;
+        }
+        const sampleType = list[0]?.type || 'expense';
+        return {
+          name: catName,
+          total: Math.round(total * 100) / 100,
+          meta: getCategoryMeta(sampleType, catName),
+        };
+      })
+      .toSorted((a, b) => b.total - a.total);
+
+    if (state.filterCategory !== 'all' && !entries.some((e) => e.name === state.filterCategory)) {
+      state.filterCategory = 'all';
+    }
+
+    if (entries.length <= 1 && state.filterCategory === 'all') {
+      els.categoryFilterRow.hidden = true;
+      els.categoryFilterRow.replaceChildren();
+      return;
+    }
+
+    els.categoryFilterRow.hidden = false;
+
+    const compactFmt = new Intl.NumberFormat('th-TH', { maximumFractionDigits: 0 });
+    const buildChip = (id, labelText, isActive) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(isActive));
+      btn.className = isActive
+        ? 'inline-flex items-center gap-1.5 rounded-xl border border-slate-900 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white shadow-xs min-h-[36px] tabular-nums'
+        : 'inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 min-h-[36px] tabular-nums';
+      btn.textContent = labelText;
+      btn.addEventListener('click', () => {
+        state.filterCategory = state.filterCategory === id && id !== 'all' ? 'all' : id;
+        renderApp();
+      });
+      return btn;
+    };
+
+    const chips = [
+      buildChip('all', 'ทุกหมวด', state.filterCategory === 'all'),
+      ...entries.map((e) =>
+        buildChip(
+          e.name,
+          `${e.meta.icon} ${e.name} ฿${compactFmt.format(e.total)}`,
+          state.filterCategory === e.name,
+        )
+      ),
+    ];
+
+    els.categoryFilterRow.replaceChildren(...chips);
+  }
+
+  function groupByDateFallback(items, getKey) {
+    const groups = Object.create(null);
+    for (const item of items) {
+      const key = getKey(item);
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(item);
+    }
+    return groups;
+  }
+
+  function renderTransactionList(monthItems) {
+    const byType =
+      state.filterType === 'all'
+        ? monthItems
+        : monthItems.filter((tx) => tx.type === state.filterType);
+
+    const filtered =
+      state.filterCategory === 'all'
+        ? byType
+        : byType.filter((tx) => (tx.category || 'อื่นๆ') === state.filterCategory);
 
     if (filtered.length === 0) {
       els.txList.replaceChildren();
@@ -734,7 +837,7 @@
     const grouped = groupByDate(sorted);
     const dateKeys = Object.keys(grouped).toSorted((a, b) => b.localeCompare(a));
 
-    const fragments = dateKeys.map((dateKey) => {
+    const fragments = dateKeys.map((dateKey, groupIndex) => {
       const dayItems = grouped[dateKey] ?? [];
       let dayNet = 0;
       for (const item of dayItems) {
@@ -742,7 +845,8 @@
       }
 
       const section = document.createElement('section');
-      section.className = 'space-y-2';
+      section.className = 'space-y-2 tx-group-enter';
+      section.style.animationDelay = `${Math.min(groupIndex * 35, 180)}ms`;
 
       // Date Header
       const header = document.createElement('div');
@@ -834,6 +938,7 @@
     renderFilterButtons();
     const monthItems = getMonthTransactions();
     renderSummary(monthItems);
+    renderCategoryFilterChips(monthItems);
     renderTransactionList(monthItems);
   }
 
@@ -936,6 +1041,20 @@
     return true;
   }
 
+  function syncQuickDateButtons() {
+    const today = getTodayLocalISO();
+    const yesterday = getOffsetLocalISO(-1);
+    const current = els.txDate.value;
+
+    const activeCls = 'rounded-lg border border-slate-900 bg-slate-900 px-2.5 py-1 text-xs font-semibold text-white min-h-[32px]';
+    const idleCls = 'rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 min-h-[32px]';
+
+    els.dateTodayBtn.className = current === today ? activeCls : idleCls;
+    els.dateYesterdayBtn.className = current === yesterday ? activeCls : idleCls;
+    els.dateTodayBtn.setAttribute('aria-pressed', String(current === today));
+    els.dateYesterdayBtn.setAttribute('aria-pressed', String(current === yesterday));
+  }
+
   function openAddTransaction() {
     state.editingId = null;
     els.txForm.reset();
@@ -946,6 +1065,7 @@
 
     els.typeExpense.checked = true;
     els.txDate.value = getTodayLocalISO();
+    syncQuickDateButtons();
     renderCategoryGrid('expense');
 
     clearFieldError(els.txAmount, els.txAmountError);
@@ -972,6 +1092,7 @@
 
     els.txAmount.value = String(Number(tx.amount) || '');
     els.txDate.value = tx.date || getTodayLocalISO();
+    syncQuickDateButtons();
     els.txNote.value = tx.note || '';
     renderCategoryGrid(type, tx.category);
 
@@ -1249,16 +1370,19 @@
     els.nextMonthBtn.addEventListener('click', () => shiftMonth(1));
     els.monthSelect.addEventListener('change', () => {
       state.selectedMonth = Number(els.monthSelect.value);
+      state.filterCategory = 'all';
       renderApp();
     });
     els.yearSelect.addEventListener('change', () => {
       state.selectedYear = Number(els.yearSelect.value);
+      state.filterCategory = 'all';
       renderApp();
     });
     els.todayMonthBtn.addEventListener('click', () => {
       const today = new Date();
       state.selectedYear = today.getFullYear();
       state.selectedMonth = today.getMonth();
+      state.filterCategory = 'all';
       renderApp();
     });
 
@@ -1266,6 +1390,7 @@
     for (const btn of els.filterBtns) {
       btn.addEventListener('click', () => {
         state.filterType = btn.dataset.filter || 'all';
+        state.filterCategory = 'all';
         renderApp();
       });
     }
@@ -1279,6 +1404,37 @@
     });
     els.typeIncome.addEventListener('change', () => {
       if (els.typeIncome.checked) renderCategoryGrid('income');
+    });
+
+    // Quick amount preset chips
+    els.quickAmountRow.addEventListener('click', (event) => {
+      const btn = event.target.closest('button');
+      if (!btn) return;
+      if (btn.dataset.clearAmount === 'true') {
+        els.txAmount.value = '';
+        clearFieldError(els.txAmount, els.txAmountError);
+        els.txAmount.focus();
+        return;
+      }
+      const delta = Number(btn.dataset.addAmount);
+      if (!Number.isFinite(delta) || delta <= 0) return;
+      const current = parseAmountInput(els.txAmount.value);
+      const next = (Number.isFinite(current) ? current : 0) + delta;
+      const rounded = Math.round(next * 100) / 100;
+      els.txAmount.value = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
+      clearFieldError(els.txAmount, els.txAmountError);
+    });
+
+    // Quick date shortcuts
+    els.dateTodayBtn.addEventListener('click', () => {
+      els.txDate.value = getTodayLocalISO();
+      clearFieldError(els.txDate, els.txDateError);
+      syncQuickDateButtons();
+    });
+    els.dateYesterdayBtn.addEventListener('click', () => {
+      els.txDate.value = getOffsetLocalISO(-1);
+      clearFieldError(els.txDate, els.txDateError);
+      syncQuickDateButtons();
     });
 
     // Validate on blur, clear on input
@@ -1298,6 +1454,7 @@
 
     els.txDate.addEventListener('input', () => {
       if (els.txDate.getAttribute('aria-invalid') === 'true') validateDateField();
+      syncQuickDateButtons();
     });
     els.txDate.addEventListener('blur', validateDateField);
 

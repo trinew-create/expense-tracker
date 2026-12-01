@@ -136,9 +136,9 @@
       </section>
 
       <!-- Summary Card -->
-      <section aria-label="สรุปยอดประจำเดือน" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800 p-5 text-white shadow-lg">
-        <div class="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-emerald-500/15 blur-2xl" aria-hidden="true"></div>
-        <div class="pointer-events-none absolute -bottom-14 -left-10 h-32 w-32 rounded-full bg-rose-500/10 blur-2xl" aria-hidden="true"></div>
+      <section aria-label="สรุปยอดประจำเดือน" class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-5 text-white shadow-xl ring-1 ring-white/10">
+        <div class="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-emerald-500/20 blur-2xl" aria-hidden="true"></div>
+        <div class="pointer-events-none absolute -bottom-14 -left-10 h-32 w-32 rounded-full bg-sky-500/15 blur-2xl" aria-hidden="true"></div>
 
         <div class="relative">
           <div class="flex items-center justify-between gap-2">
@@ -189,13 +189,15 @@
         </div>
       </section>
 
-      <!-- Filter Pills -->
-      <section aria-label="กรองประเภทรายการ" class="flex items-center justify-between gap-2">
-        <div class="inline-flex rounded-xl bg-slate-200/70 p-1 w-full" role="group" aria-label="ตัวกรองประเภท">
-          <button type="button" data-filter="all" class="filter-btn flex-1 rounded-lg py-2 text-xs font-semibold transition min-h-[40px] bg-white text-slate-900 shadow-xs" aria-pressed="true">ทั้งหมด</button>
-          <button type="button" data-filter="expense" class="filter-btn flex-1 rounded-lg py-2 text-xs font-semibold transition min-h-[40px] text-slate-600 hover:text-slate-900" aria-pressed="false">รายจ่าย</button>
-          <button type="button" data-filter="income" class="filter-btn flex-1 rounded-lg py-2 text-xs font-semibold transition min-h-[40px] text-slate-600 hover:text-slate-900" aria-pressed="false">รายรับ</button>
+      <!-- Filter Pills & Category Chips -->
+      <section aria-label="กรองประเภทรายการและหมวดหมู่" class="space-y-2">
+        <div class="inline-flex rounded-2xl bg-slate-200/75 p-1 w-full" role="group" aria-label="ตัวกรองประเภท">
+          <button type="button" data-filter="all" class="filter-btn flex-1 rounded-xl py-2 text-xs font-semibold transition min-h-[40px] bg-white text-slate-900 shadow-xs" aria-pressed="true">ทั้งหมด</button>
+          <button type="button" data-filter="expense" class="filter-btn flex-1 rounded-xl py-2 text-xs font-semibold transition min-h-[40px] text-slate-600 hover:text-slate-900" aria-pressed="false">รายจ่าย</button>
+          <button type="button" data-filter="income" class="filter-btn flex-1 rounded-xl py-2 text-xs font-semibold transition min-h-[40px] text-slate-600 hover:text-slate-900" aria-pressed="false">รายรับ</button>
         </div>
+
+        <div id="categoryFilterRow" class="chip-scroller" role="group" aria-label="กรองตามหมวดหมู่" hidden></div>
       </section>
 
       <!-- Transaction History Grouped by Date -->
@@ -223,7 +225,7 @@
       <button
         id="fabAddBtn"
         type="button"
-        class="fab-btn inline-flex items-center justify-center bg-slate-900 text-white hover:bg-slate-800"
+        class="fab-btn inline-flex items-center justify-center bg-gradient-to-br from-emerald-500 to-teal-600 text-white hover:from-emerald-600 hover:to-teal-700"
         aria-label="เพิ่มรายการรายรับหรือรายจ่ายใหม่"
         title="จดรายการใหม่"
       >
@@ -304,6 +306,15 @@
               class="w-full rounded-2xl border border-slate-300 bg-slate-50 pl-11 pr-4 py-3 text-2xl font-bold text-slate-900 tabular-nums placeholder:text-slate-300 focus:border-slate-900 focus:bg-white transition"
             >
           </div>
+          <!-- Quick Amount Presets -->
+          <div id="quickAmountRow" class="chip-scroller mt-2" role="group" aria-label="ปุ่มเพิ่มจำนวนเงินด่วน">
+            <button type="button" data-add-amount="20" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:shadow-xs min-h-[36px] tabular-nums">+20</button>
+            <button type="button" data-add-amount="50" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:shadow-xs min-h-[36px] tabular-nums">+50</button>
+            <button type="button" data-add-amount="100" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:shadow-xs min-h-[36px] tabular-nums">+100</button>
+            <button type="button" data-add-amount="500" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:shadow-xs min-h-[36px] tabular-nums">+500</button>
+            <button type="button" data-add-amount="1000" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:shadow-xs min-h-[36px] tabular-nums">+1,000</button>
+            <button type="button" data-clear-amount="true" class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-100 min-h-[36px]">ล้าง</button>
+          </div>
           <p id="txAmountError" class="mt-1 text-xs font-medium text-rose-600" role="alert" hidden></p>
         </div>
 
@@ -312,16 +323,24 @@
           <legend class="block text-sm font-semibold text-slate-700 mb-2">
             หมวดหมู่ <span class="text-rose-600" aria-hidden="true">*</span>
           </legend>
-          <div id="categoryGrid" class="grid grid-cols-4 gap-2"></div>
+          <div class="max-h-[236px] overflow-y-auto p-1 -m-1 overscroll-contain">
+            <div id="categoryGrid" class="grid grid-cols-4 gap-2"></div>
+          </div>
           <p id="txCategoryError" class="mt-1 text-xs font-medium text-rose-600" role="alert" hidden></p>
         </fieldset>
 
         <!-- Date & Note -->
         <div class="grid grid-cols-1 gap-3.5">
           <div>
-            <label for="txDate" class="block text-sm font-semibold text-slate-700 mb-1.5">
-              วันที่ <span class="text-rose-600" aria-hidden="true">*</span>
-            </label>
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="txDate" class="block text-sm font-semibold text-slate-700">
+                วันที่ <span class="text-rose-600" aria-hidden="true">*</span>
+              </label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="dateTodayBtn" class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 min-h-[32px]">วันนี้</button>
+                <button type="button" id="dateYesterdayBtn" class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 min-h-[32px]">เมื่อวาน</button>
+              </div>
+            </div>
             <input
               id="txDate"
               name="date"

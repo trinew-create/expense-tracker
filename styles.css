@@ -61,6 +61,40 @@ body {
   outline-offset: 2px;
 }
 
+/* Natural tactile feedback for interactive buttons */
+button {
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, opacity 150ms ease-out;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Horizontal swipeable chip scroller */
+.chip-scroller {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  padding-block: 0.25rem;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chip-scroller[hidden] {
+  display: none;
+}
+
+.chip-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.chip-scroller > * {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
 /* Form controls: prevent iOS zoom & enforce >= 48px touch targets */
 input:not([type='radio']):not([type='checkbox']),
 select,
@@ -271,6 +305,18 @@ dialog.center-modal {
 }
 
 /* Category Icon Cards */
+.cat-card {
+  transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.cat-card:hover {
+  box-shadow: 0 3px 10px -2px rgb(15 23 42 / 0.1);
+}
+
+.cat-card:active {
+  transform: scale(0.96);
+}
+
 .cat-radio:checked + .cat-card {
   border-color: #0f172a;
   background-color: #f1f5f9;
@@ -289,7 +335,35 @@ dialog.center-modal {
   box-shadow: 0 0 0 1px #059669;
 }
 
-/* Sync icon spin animation */
+/* Smooth spring curve for bottom sheet & modal entry (with ease-out fallback) */
+@media (prefers-reduced-motion: no-preference) {
+  dialog.bottom-sheet,
+  dialog.center-modal {
+    transition-timing-function: ease-out;
+    transition-timing-function: linear(0, 0.45 15%, 1.04 42%, 0.99 68%, 1);
+  }
+}
+
+/* Subtle day-group entrance on compositor (defaults to visible static state) */
+.tx-group-enter {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tx-group-enter {
+    animation: tx-group-in 220ms ease-out both;
+  }
+}
+
+@keyframes tx-group-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* Sync icon spin animation (opt-in to motion) */
 @keyframes spin-slow {
   to {
     transform: rotate(360deg);
@@ -297,7 +371,9 @@ dialog.center-modal {
 }
 
 .is-spinning {
-  animation: spin-slow 0.85s linear infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: spin-slow 0.85s linear infinite;
+  }
 }
 
 /* Toast notification */
