@@ -27,34 +27,34 @@
 
   const CATEGORIES = {
     expense: [
-      { id: 'อาหาร', label: 'อาหาร', icon: '🍜', bg: 'bg-orange-100 text-orange-700' },
-      { id: 'กาแฟ/เครื่องดื่ม', label: 'กาแฟ/น้ำ', icon: '☕', bg: 'bg-amber-100 text-amber-700' },
-      { id: 'เดินทาง', label: 'เดินทาง', icon: '🚆', bg: 'bg-sky-100 text-sky-700' },
-      { id: 'น้ำมัน/รถ', label: 'น้ำมัน/รถ', icon: '⛽', bg: 'bg-blue-100 text-blue-700' },
-      { id: 'ช้อปปิ้ง', label: 'ช้อปปิ้ง', icon: '🛍️', bg: 'bg-pink-100 text-pink-700' },
-      { id: 'ของใช้ในบ้าน', label: 'ของใช้บ้าน', icon: '🧴', bg: 'bg-cyan-100 text-cyan-700' },
-      { id: 'บิล/ค่าน้ำไฟ', label: 'บิล/น้ำไฟ', icon: '💡', bg: 'bg-yellow-100 text-yellow-700' },
-      { id: 'เน็ต/มือถือ', label: 'เน็ต/มือถือ', icon: '📱', bg: 'bg-indigo-100 text-indigo-700' },
-      { id: 'ที่พัก', label: 'ที่พัก', icon: '🏠', bg: 'bg-violet-100 text-violet-700' },
-      { id: 'สุขภาพ', label: 'สุขภาพ', icon: '💊', bg: 'bg-emerald-100 text-emerald-700' },
-      { id: 'ความงาม', label: 'ความงาม', icon: '💇', bg: 'bg-fuchsia-100 text-fuchsia-700' },
-      { id: 'บันเทิง', label: 'บันเทิง', icon: '🎬', bg: 'bg-purple-100 text-purple-700' },
-      { id: 'ท่องเที่ยว', label: 'ท่องเที่ยว', icon: '✈️', bg: 'bg-teal-100 text-teal-700' },
-      { id: 'การศึกษา', label: 'การศึกษา', icon: '📚', bg: 'bg-lime-100 text-lime-700' },
-      { id: 'สัตว์เลี้ยง', label: 'สัตว์เลี้ยง', icon: '🐾', bg: 'bg-rose-100 text-rose-700' },
-      { id: 'อื่นๆ', label: 'อื่นๆ', icon: '📦', bg: 'bg-slate-100 text-slate-700' },
+      { id: 'อาหาร', label: 'อาหาร', icon: '🍜', bg: 'bg-orange-100 text-orange-700', color: '#f97316' },
+      { id: 'กาแฟ/เครื่องดื่ม', label: 'กาแฟ/น้ำ', icon: '☕', bg: 'bg-amber-100 text-amber-700', color: '#f59e0b' },
+      { id: 'เดินทาง', label: 'เดินทาง', icon: '🚆', bg: 'bg-sky-100 text-sky-700', color: '#0ea5e9' },
+      { id: 'น้ำมัน/รถ', label: 'น้ำมัน/รถ', icon: '⛽', bg: 'bg-blue-100 text-blue-700', color: '#3b82f6' },
+      { id: 'ช้อปปิ้ง', label: 'ช้อปปิ้ง', icon: '🛍️', bg: 'bg-pink-100 text-pink-700', color: '#ec4899' },
+      { id: 'ของใช้ในบ้าน', label: 'ของใช้บ้าน', icon: '🧴', bg: 'bg-cyan-100 text-cyan-700', color: '#06b6d4' },
+      { id: 'บิล/ค่าน้ำไฟ', label: 'บิล/น้ำไฟ', icon: '💡', bg: 'bg-yellow-100 text-yellow-700', color: '#eab308' },
+      { id: 'เน็ต/มือถือ', label: 'เน็ต/มือถือ', icon: '📱', bg: 'bg-indigo-100 text-indigo-700', color: '#6366f1' },
+      { id: 'ที่พัก', label: 'ที่พัก', icon: '🏠', bg: 'bg-violet-100 text-violet-700', color: '#8b5cf6' },
+      { id: 'สุขภาพ', label: 'สุขภาพ', icon: '💊', bg: 'bg-emerald-100 text-emerald-700', color: '#10b981' },
+      { id: 'ความงาม', label: 'ความงาม', icon: '💇', bg: 'bg-fuchsia-100 text-fuchsia-700', color: '#d946ef' },
+      { id: 'บันเทิง', label: 'บันเทิง', icon: '🎬', bg: 'bg-purple-100 text-purple-700', color: '#a855f7' },
+      { id: 'ท่องเที่ยว', label: 'ท่องเที่ยว', icon: '✈️', bg: 'bg-teal-100 text-teal-700', color: '#14b8a6' },
+      { id: 'การศึกษา', label: 'การศึกษา', icon: '📚', bg: 'bg-lime-100 text-lime-700', color: '#84cc16' },
+      { id: 'สัตว์เลี้ยง', label: 'สัตว์เลี้ยง', icon: '🐾', bg: 'bg-rose-100 text-rose-700', color: '#f43f5e' },
+      { id: 'อื่นๆ', label: 'อื่นๆ', icon: '📦', bg: 'bg-slate-100 text-slate-700', color: '#64748b' },
     ],
     income: [
-      { id: 'เงินเดือน', label: 'เงินเดือน', icon: '💼', bg: 'bg-emerald-100 text-emerald-700' },
-      { id: 'โบนัส', label: 'โบนัส', icon: '🎁', bg: 'bg-teal-100 text-teal-700' },
-      { id: 'ฟรีแลนซ์/เสริม', label: 'ฟรีแลนซ์', icon: '💻', bg: 'bg-sky-100 text-sky-700' },
-      { id: 'ขายของ', label: 'ขายของ', icon: '🛒', bg: 'bg-lime-100 text-lime-700' },
-      { id: 'ลงทุน/ปันผล', label: 'ลงทุน/ปันผล', icon: '📈', bg: 'bg-cyan-100 text-cyan-700' },
-      { id: 'ดอกเบี้ย', label: 'ดอกเบี้ย', icon: '🏦', bg: 'bg-indigo-100 text-indigo-700' },
-      { id: 'ค่าเช่า', label: 'ค่าเช่า', icon: '🔑', bg: 'bg-violet-100 text-violet-700' },
-      { id: 'คืนเงิน', label: 'คืนเงิน', icon: '💸', bg: 'bg-blue-100 text-blue-700' },
-      { id: 'ของขวัญ/ได้มา', label: 'ของขวัญ', icon: '🧧', bg: 'bg-amber-100 text-amber-700' },
-      { id: 'อื่นๆ', label: 'อื่นๆ', icon: '✨', bg: 'bg-slate-100 text-slate-700' },
+      { id: 'เงินเดือน', label: 'เงินเดือน', icon: '💼', bg: 'bg-emerald-100 text-emerald-700', color: '#10b981' },
+      { id: 'โบนัส', label: 'โบนัส', icon: '🎁', bg: 'bg-teal-100 text-teal-700', color: '#14b8a6' },
+      { id: 'ฟรีแลนซ์/เสริม', label: 'ฟรีแลนซ์', icon: '💻', bg: 'bg-sky-100 text-sky-700', color: '#0ea5e9' },
+      { id: 'ขายของ', label: 'ขายของ', icon: '🛒', bg: 'bg-lime-100 text-lime-700', color: '#84cc16' },
+      { id: 'ลงทุน/ปันผล', label: 'ลงทุน/ปันผล', icon: '📈', bg: 'bg-cyan-100 text-cyan-700', color: '#06b6d4' },
+      { id: 'ดอกเบี้ย', label: 'ดอกเบี้ย', icon: '🏦', bg: 'bg-indigo-100 text-indigo-700', color: '#6366f1' },
+      { id: 'ค่าเช่า', label: 'ค่าเช่า', icon: '🔑', bg: 'bg-violet-100 text-violet-700', color: '#8b5cf6' },
+      { id: 'คืนเงิน', label: 'คืนเงิน', icon: '💸', bg: 'bg-blue-100 text-blue-700', color: '#3b82f6' },
+      { id: 'ของขวัญ/ได้มา', label: 'ของขวัญ', icon: '🧧', bg: 'bg-amber-100 text-amber-700', color: '#f59e0b' },
+      { id: 'อื่นๆ', label: 'อื่นๆ', icon: '✨', bg: 'bg-slate-100 text-slate-700', color: '#64748b' },
     ],
   };
 
@@ -72,6 +72,8 @@
     lastSync: null,
     selectedYear: now.getFullYear(),
     selectedMonth: now.getMonth(), // 0-11
+    activeTab: 'history', // 'history' | 'dashboard'
+    dashboardType: 'expense', // 'expense' | 'income'
     filterType: 'all', // 'all' | 'expense' | 'income'
     filterCategory: 'all',
     isSyncing: false,
@@ -105,6 +107,23 @@
     ratioWrap: document.getElementById('ratioWrap'),
     ratioLabel: document.getElementById('ratioLabel'),
     ratioBar: document.getElementById('ratioBar'),
+
+    tabHistory: document.getElementById('tabHistory'),
+    tabDashboard: document.getElementById('tabDashboard'),
+    panelHistory: document.getElementById('panelHistory'),
+    panelDashboard: document.getElementById('panelDashboard'),
+
+    dashTypeBtns: Array.from(document.querySelectorAll('.dash-type-btn')),
+    dashChartCard: document.getElementById('dashChartCard'),
+    dashDonutSvg: document.getElementById('dashDonutSvg'),
+    dashCenterLabel: document.getElementById('dashCenterLabel'),
+    dashCenterAmount: document.getElementById('dashCenterAmount'),
+    dashCenterSub: document.getElementById('dashCenterSub'),
+    dashDailyAvg: document.getElementById('dashDailyAvg'),
+    dashTopCategory: document.getElementById('dashTopCategory'),
+    dashBreakdownSection: document.getElementById('dashBreakdownSection'),
+    dashCategoryList: document.getElementById('dashCategoryList'),
+    dashEmptyState: document.getElementById('dashEmptyState'),
 
     filterBtns: Array.from(document.querySelectorAll('.filter-btn')),
     categoryFilterRow: document.getElementById('categoryFilterRow'),
@@ -358,6 +377,7 @@
       label: categoryName || 'อื่นๆ',
       icon: type === 'income' ? '💰' : '🏷️',
       bg: type === 'income' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700',
+      color: '#64748b',
     };
   }
 
@@ -927,9 +947,231 @@
       const isActive = btn.dataset.filter === state.filterType;
       btn.setAttribute('aria-pressed', String(isActive));
       btn.className = isActive
-        ? 'filter-btn flex-1 rounded-lg py-2 text-xs font-semibold transition min-h-[40px] bg-white text-slate-900 shadow-xs'
-        : 'filter-btn flex-1 rounded-lg py-2 text-xs font-semibold transition min-h-[40px] text-slate-600 hover:text-slate-900';
+        ? 'filter-btn flex-1 rounded-xl py-2 text-xs font-semibold transition min-h-[40px] bg-white text-slate-900 shadow-xs'
+        : 'filter-btn flex-1 rounded-xl py-2 text-xs font-semibold transition min-h-[40px] text-slate-600 hover:text-slate-900';
     }
+  }
+
+  function setActiveTab(tabName) {
+    state.activeTab = tabName === 'dashboard' ? 'dashboard' : 'history';
+    const isDash = state.activeTab === 'dashboard';
+
+    els.tabHistory.setAttribute('aria-selected', String(!isDash));
+    els.tabDashboard.setAttribute('aria-selected', String(isDash));
+    els.tabHistory.tabIndex = isDash ? -1 : 0;
+    els.tabDashboard.tabIndex = isDash ? 0 : -1;
+
+    els.panelHistory.hidden = isDash;
+    els.panelDashboard.hidden = !isDash;
+  }
+
+  function renderDashboard(monthItems) {
+    const type = state.dashboardType === 'income' ? 'income' : 'expense';
+    const isIncome = type === 'income';
+
+    for (const btn of els.dashTypeBtns) {
+      const active = btn.dataset.dashType === type;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.className = active
+        ? 'dash-type-btn flex-1 rounded-xl py-2 text-xs font-semibold transition min-h-[40px] bg-white text-slate-900 shadow-xs'
+        : 'dash-type-btn flex-1 rounded-xl py-2 text-xs font-semibold transition min-h-[40px] text-slate-600 hover:text-slate-900';
+    }
+
+    const filtered = monthItems.filter((tx) => tx.type === type);
+    if (filtered.length === 0) {
+      els.dashChartCard.hidden = true;
+      els.dashBreakdownSection.hidden = true;
+      els.dashEmptyState.hidden = false;
+      els.dashDonutSvg.replaceChildren();
+      els.dashCategoryList.replaceChildren();
+      return;
+    }
+
+    els.dashChartCard.hidden = false;
+    els.dashBreakdownSection.hidden = false;
+    els.dashEmptyState.hidden = true;
+
+    const byCategory =
+      typeof Object.groupBy === 'function'
+        ? Object.groupBy(filtered, (tx) => tx.category || 'อื่นๆ')
+        : groupByDateFallback(filtered, (tx) => tx.category || 'อื่นๆ');
+
+    let grandTotal = 0;
+    const entries = Object.keys(byCategory)
+      .map((catName) => {
+        const list = byCategory[catName] ?? [];
+        let sum = 0;
+        for (const item of list) {
+          sum += Number(item.amount) || 0;
+        }
+        sum = Math.round(sum * 100) / 100;
+        grandTotal += sum;
+        return {
+          name: catName,
+          amount: sum,
+          count: list.length,
+          meta: getCategoryMeta(type, catName),
+        };
+      })
+      .toSorted((a, b) => b.amount - a.amount);
+
+    grandTotal = Math.round(grandTotal * 100) / 100;
+    for (const entry of entries) {
+      entry.pct = grandTotal > 0 ? (entry.amount / grandTotal) * 100 : 0;
+    }
+
+    // Center summary defaults
+    const defaultLabel = isIncome ? 'รายรับเดือนนี้' : 'รายจ่ายเดือนนี้';
+    const defaultAmount = formatBaht(grandTotal);
+    const defaultSub = `${entries.length} หมวด · ${filtered.length} รายการ`;
+
+    const setCenterText = (label, amountText, subText) => {
+      els.dashCenterLabel.textContent = label;
+      els.dashCenterAmount.textContent = amountText;
+      els.dashCenterSub.textContent = subText;
+    };
+    setCenterText(defaultLabel, defaultAmount, defaultSub);
+
+    // Daily average (elapsed days if current month, else days in selected month)
+    const today = new Date();
+    const isCurrentMonth =
+      state.selectedYear === today.getFullYear() && state.selectedMonth === today.getMonth();
+    const daysDivisor = isCurrentMonth
+      ? Math.max(today.getDate(), 1)
+      : new Date(state.selectedYear, state.selectedMonth + 1, 0).getDate();
+    els.dashDailyAvg.textContent = formatBaht(grandTotal / daysDivisor);
+
+    const top = entries[0];
+    els.dashTopCategory.textContent = `${top.meta.icon} ${top.name} (${Math.round(top.pct)}%)`;
+
+    // Build SVG Donut Chart
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const radius = 64;
+    const circumference = 2 * Math.PI * radius;
+
+    const track = document.createElementNS(SVG_NS, 'circle');
+    track.setAttribute('cx', '90');
+    track.setAttribute('cy', '90');
+    track.setAttribute('r', String(radius));
+    track.setAttribute('fill', 'none');
+    track.setAttribute('stroke', '#f1f5f9');
+    track.setAttribute('stroke-width', '22');
+
+    const group = document.createElementNS(SVG_NS, 'g');
+    group.setAttribute('transform', 'rotate(-90 90 90)');
+
+    let offset = 0;
+    for (const entry of entries) {
+      const segLen = (entry.pct / 100) * circumference;
+      const slice = document.createElementNS(SVG_NS, 'circle');
+      slice.setAttribute('cx', '90');
+      slice.setAttribute('cy', '90');
+      slice.setAttribute('r', String(radius));
+      slice.setAttribute('fill', 'none');
+      slice.setAttribute('stroke', entry.meta.color || '#64748b');
+      slice.setAttribute('stroke-width', '22');
+      slice.setAttribute('stroke-dasharray', `${segLen} ${circumference}`);
+      slice.setAttribute('stroke-dashoffset', String(-offset));
+      slice.setAttribute('class', 'donut-slice');
+      slice.setAttribute('tabindex', '0');
+      slice.setAttribute('role', 'button');
+      slice.setAttribute('aria-label', `${entry.name} ${formatBaht(entry.amount)} (${entry.pct.toFixed(1)}%)`);
+
+      const highlightSlice = () =>
+        setCenterText(`${entry.meta.icon} ${entry.name}`, formatBaht(entry.amount), `${entry.pct.toFixed(1)}% · ${entry.count} รายการ`);
+      const resetSlice = () => setCenterText(defaultLabel, defaultAmount, defaultSub);
+      const drillDown = () => {
+        state.filterType = type;
+        state.filterCategory = entry.name;
+        setActiveTab('history');
+        renderApp();
+      };
+
+      slice.addEventListener('mouseenter', highlightSlice);
+      slice.addEventListener('focus', highlightSlice);
+      slice.addEventListener('mouseleave', resetSlice);
+      slice.addEventListener('blur', resetSlice);
+      slice.addEventListener('click', drillDown);
+      slice.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          drillDown();
+        }
+      });
+
+      group.appendChild(slice);
+      offset += segLen;
+    }
+
+    els.dashDonutSvg.replaceChildren(track, group);
+
+    // Build Ranked Category Cards
+    const cards = entries.map((entry) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-full rounded-2xl border border-slate-200/80 bg-white p-3.5 text-left shadow-xs hover:bg-slate-50 transition';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'flex items-center justify-between gap-3';
+
+      const left = document.createElement('div');
+      left.className = 'flex items-center gap-3 min-w-0';
+
+      const iconBox = document.createElement('span');
+      iconBox.className = `flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg ${entry.meta.bg}`;
+      iconBox.setAttribute('aria-hidden', 'true');
+      iconBox.textContent = entry.meta.icon;
+
+      const nameWrap = document.createElement('div');
+      nameWrap.className = 'min-w-0';
+
+      const nameEl = document.createElement('p');
+      nameEl.className = 'text-sm font-semibold text-slate-900 truncate';
+      nameEl.textContent = entry.name;
+
+      const countEl = document.createElement('p');
+      countEl.className = 'text-[11px] text-slate-500 tabular-nums';
+      countEl.textContent = `${entry.count} รายการ`;
+
+      nameWrap.append(nameEl, countEl);
+      left.append(iconBox, nameWrap);
+
+      const right = document.createElement('div');
+      right.className = 'text-right shrink-0';
+
+      const amtEl = document.createElement('p');
+      amtEl.className = `text-sm font-bold tabular-nums ${isIncome ? 'text-emerald-600' : 'text-slate-900'}`;
+      amtEl.textContent = formatBaht(entry.amount);
+
+      const pctEl = document.createElement('p');
+      pctEl.className = 'text-[11px] font-semibold text-slate-500 tabular-nums';
+      pctEl.textContent = `${entry.pct.toFixed(1)}%`;
+
+      right.append(amtEl, pctEl);
+      topRow.append(left, right);
+
+      const trackBar = document.createElement('div');
+      trackBar.className = 'mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-100';
+
+      const fillBar = document.createElement('div');
+      fillBar.className = 'h-full rounded-full transition-all duration-300';
+      fillBar.style.width = `${Math.max(entry.pct, 2)}%`;
+      fillBar.style.backgroundColor = entry.meta.color || '#64748b';
+
+      trackBar.appendChild(fillBar);
+      btn.append(topRow, trackBar);
+
+      btn.addEventListener('click', () => {
+        state.filterType = type;
+        state.filterCategory = entry.name;
+        setActiveTab('history');
+        renderApp();
+      });
+
+      return btn;
+    });
+
+    els.dashCategoryList.replaceChildren(...cards);
   }
 
   function renderApp() {
@@ -940,6 +1182,7 @@
     renderSummary(monthItems);
     renderCategoryFilterChips(monthItems);
     renderTransactionList(monthItems);
+    renderDashboard(monthItems);
   }
 
   // ==================== Bottom Sheet: Add / Edit Transaction ====================
@@ -1385,6 +1628,36 @@
       state.filterCategory = 'all';
       renderApp();
     });
+
+    // View Tabs (History / Dashboard) + Arrow key navigation
+    const tabs = [els.tabHistory, els.tabDashboard];
+    const tabNames = ['history', 'dashboard'];
+    tabs.forEach((tabEl, idx) => {
+      tabEl.addEventListener('click', () => setActiveTab(tabNames[idx]));
+      tabEl.addEventListener('keydown', (e) => {
+        let nextIdx = null;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          nextIdx = (idx + 1) % tabs.length;
+        } else if (e.key === 'Home') {
+          nextIdx = 0;
+        } else if (e.key === 'End') {
+          nextIdx = tabs.length - 1;
+        }
+        if (nextIdx !== null) {
+          e.preventDefault();
+          setActiveTab(tabNames[nextIdx]);
+          tabs[nextIdx].focus();
+        }
+      });
+    });
+
+    // Dashboard Type Toggle
+    for (const btn of els.dashTypeBtns) {
+      btn.addEventListener('click', () => {
+        state.dashboardType = btn.dataset.dashType || 'expense';
+        renderDashboard(getMonthTransactions());
+      });
+    }
 
     // Filter pills
     for (const btn of els.filterBtns) {
