@@ -86,6 +86,7 @@
 
     summaryCount: document.getElementById('summaryCount'),
     netBalance: document.getElementById('netBalance'),
+    carryOverAmount: document.getElementById('carryOverAmount'),
     totalIncome: document.getElementById('totalIncome'),
     totalExpense: document.getElementById('totalExpense'),
     ratioWrap: document.getElementById('ratioWrap'),
@@ -628,13 +629,32 @@
     renderApp();
   }
 
+  function getSelectedMonthPrefix() {
+    return `${state.selectedYear}-${String(state.selectedMonth + 1).padStart(2, '0')}`;
+  }
+
   function getMonthTransactions() {
-    const prefix = `${state.selectedYear}-${String(state.selectedMonth + 1).padStart(2, '0')}`;
+    const prefix = getSelectedMonthPrefix();
     return state.transactions.filter((tx) => String(tx.date || '').startsWith(prefix));
+  }
+
+  function getCarryOverBalance() {
+    const prefix = getSelectedMonthPrefix();
+    let carryOver = 0;
+    for (const tx of state.transactions) {
+      const dateStr = String(tx.date || '').trim();
+      if (!/^\d{4}-\d{2}/.test(dateStr)) continue;
+      if (dateStr.slice(0, 7) < prefix) {
+        const amt = Number(tx.amount) || 0;
+        carryOver += tx.type === 'income' ? amt : -amt;
+      }
+    }
+    return Math.round(carryOver * 100) / 100;
   }
 
   // ==================== Rendering ====================
   function renderSummary(monthItems) {
+    const carryOver = getCarryOverBalance();
     let income = 0;
     let expense = 0;
 
@@ -644,18 +664,24 @@
       else expense += amt;
     }
 
-    const net = income - expense;
+    const net = Math.round((carryOver + income - expense) * 100) / 100;
+    const availableFunds = Math.round((carryOver + income) * 100) / 100;
 
     els.summaryCount.textContent = `${monthItems.length} รายการ`;
     els.netBalance.textContent = formatBaht(net);
     els.netBalance.classList.toggle('text-rose-300', net < 0);
     els.netBalance.classList.toggle('text-white', net >= 0);
 
+    els.carryOverAmount.textContent = formatBaht(carryOver, { showSign: carryOver !== 0 });
+    els.carryOverAmount.className = `font-semibold tabular-nums shrink-0 ${
+      carryOver > 0 ? 'text-sky-300' : carryOver < 0 ? 'text-rose-300' : 'text-slate-200'
+    }`;
+
     els.totalIncome.textContent = formatBaht(income);
     els.totalExpense.textContent = formatBaht(expense);
 
-    if (income > 0) {
-      const pct = Math.round((expense / income) * 100);
+    if (availableFunds > 0) {
+      const pct = Math.round((expense / availableFunds) * 100);
       els.ratioWrap.hidden = false;
       els.ratioLabel.textContent = `${pct}%`;
       els.ratioBar.style.width = `${Math.min(pct, 100)}%`;
@@ -664,7 +690,7 @@
       }`;
     } else if (expense > 0) {
       els.ratioWrap.hidden = false;
-      els.ratioLabel.textContent = 'ยังไม่มีรายรับ';
+      els.ratioLabel.textContent = 'ใช้เกินงบที่มี';
       els.ratioBar.style.width = '100%';
       els.ratioBar.className = 'h-full rounded-full transition-all duration-300 bg-rose-400';
     } else {
