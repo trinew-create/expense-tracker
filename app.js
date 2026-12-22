@@ -122,6 +122,8 @@
       recurring: [],
       customCategories: { expense: [], income: [] },
       customSubcategories: { expense: {}, income: {} },
+      savingsGoals: [],
+      sharedDebts: [],
       theme: { mode: 'light dark', accent: 'emerald' },
       skippedRecurring: {},
     };
@@ -138,16 +140,21 @@
     selectedYear: now.getFullYear(),
     selectedMonth: now.getMonth(), // 0-11
     activeTab: 'history', // 'history' | 'dashboard' | 'wallets' | 'manage'
+    walletSubtab: 'wallets', // 'wallets' | 'goals' | 'debts'
+    debtFilter: 'open', // 'open' | 'all'
     dashboardType: 'expense', // 'expense' | 'income'
     expandedDashCategory: null,
+    selectedCalDate: null,
     filterType: 'all', // 'all' | 'expense' | 'income' | 'transfer'
     filterCategory: 'all',
     filterWallet: 'all',
+    sortOrder: 'latest', // 'latest' | 'amount_desc' | 'amount_asc'
     searchQuery: '',
     selectedSubcategory: '',
     isSyncing: false,
     editingId: null,
     pendingDeleteId: null,
+    activeDepositGoalId: null,
   };
 
   let toastTimer = null;
@@ -206,6 +213,7 @@
     txSearchInput: document.getElementById('txSearchInput'),
     txSearchClearBtn: document.getElementById('txSearchClearBtn'),
     filterBtns: Array.from(document.querySelectorAll('.filter-btn')),
+    sortBtns: Array.from(document.querySelectorAll('.sort-btn')),
     walletFilterBadge: document.getElementById('walletFilterBadge'),
     walletFilterText: document.getElementById('walletFilterText'),
     clearWalletFilterBtn: document.getElementById('clearWalletFilterBtn'),
@@ -227,6 +235,10 @@
     dashBreakdownSection: document.getElementById('dashBreakdownSection'),
     dashCategoryList: document.getElementById('dashCategoryList'),
     dashEmptyState: document.getElementById('dashEmptyState'),
+    dashCalendarCard: document.getElementById('dashCalendarCard'),
+    dashNoSpendBadge: document.getElementById('dashNoSpendBadge'),
+    dashCalendarGrid: document.getElementById('dashCalendarGrid'),
+    dashCalendarDayDetail: document.getElementById('dashCalendarDayDetail'),
     dashMomBadge: document.getElementById('dashMomBadge'),
     dashTrendSvg: document.getElementById('dashTrendSvg'),
     dashAnnualTitle: document.getElementById('dashAnnualTitle'),
@@ -235,7 +247,11 @@
     dashAnnualExpense: document.getElementById('dashAnnualExpense'),
     dashAnnualNet: document.getElementById('dashAnnualNet'),
 
-    // Wallets & Budgets
+    // Wallets, Budgets, Goals & Debts
+    walletSubtabBtns: Array.from(document.querySelectorAll('.wallet-subtab-btn')),
+    subpanelWallets: document.getElementById('subpanelWallets'),
+    subpanelGoals: document.getElementById('subpanelGoals'),
+    subpanelDebts: document.getElementById('subpanelDebts'),
     walletTotalAssets: document.getElementById('walletTotalAssets'),
     walletList: document.getElementById('walletList'),
     addWalletBtn: document.getElementById('addWalletBtn'),
@@ -244,6 +260,20 @@
     overallBudgetBox: document.getElementById('overallBudgetBox'),
     categoryBudgetList: document.getElementById('categoryBudgetList'),
     editBudgetsBtn: document.getElementById('editBudgetsBtn'),
+
+    goalsTotalSaved: document.getElementById('goalsTotalSaved'),
+    goalsTotalTarget: document.getElementById('goalsTotalTarget'),
+    goalsOverallPct: document.getElementById('goalsOverallPct'),
+    addGoalBtn: document.getElementById('addGoalBtn'),
+    goalsList: document.getElementById('goalsList'),
+    goalsEmptyState: document.getElementById('goalsEmptyState'),
+
+    addDebtBtn: document.getElementById('addDebtBtn'),
+    debtsOwedToMe: document.getElementById('debtsOwedToMe'),
+    debtsIOwe: document.getElementById('debtsIOwe'),
+    debtFilterBtns: Array.from(document.querySelectorAll('.debt-filter-btn')),
+    debtsList: document.getElementById('debtsList'),
+    debtsEmptyState: document.getElementById('debtsEmptyState'),
 
     // Manage Tab
     themeModeBtns: Array.from(document.querySelectorAll('.theme-mode-btn')),
@@ -270,6 +300,7 @@
     txTemplateWrap: document.getElementById('txTemplateWrap'),
     txTemplateRow: document.getElementById('txTemplateRow'),
     txAmount: document.getElementById('txAmount'),
+    txAmountCalcPreview: document.getElementById('txAmountCalcPreview'),
     quickAmountRow: document.getElementById('quickAmountRow'),
     txAmountError: document.getElementById('txAmountError'),
     txAccountLabel: document.getElementById('txAccountLabel'),
@@ -287,8 +318,39 @@
     dateYesterdayBtn: document.getElementById('dateYesterdayBtn'),
     txDateError: document.getElementById('txDateError'),
     txNote: document.getElementById('txNote'),
+    txNoteDatalist: document.getElementById('txNoteDatalist'),
+    txNoteSuggestBtn: document.getElementById('txNoteSuggestBtn'),
     txSubmitBtn: document.getElementById('txSubmitBtn'),
+    txDuplicateBtn: document.getElementById('txDuplicateBtn'),
     txDeleteBtn: document.getElementById('txDeleteBtn'),
+
+    // Goal & Debt Modals
+    goalDialog: document.getElementById('goalDialog'),
+    goalDialogTitle: document.getElementById('goalDialogTitle'),
+    goalForm: document.getElementById('goalForm'),
+    goalEditId: document.getElementById('goalEditId'),
+    goalIcon: document.getElementById('goalIcon'),
+    goalName: document.getElementById('goalName'),
+    goalTarget: document.getElementById('goalTarget'),
+    goalSaved: document.getElementById('goalSaved'),
+    goalTargetDate: document.getElementById('goalTargetDate'),
+    goalDeleteBtn: document.getElementById('goalDeleteBtn'),
+
+    goalDepositDialog: document.getElementById('goalDepositDialog'),
+    goalDepositTitle: document.getElementById('goalDepositTitle'),
+    goalDepositForm: document.getElementById('goalDepositForm'),
+    goalDepositAmount: document.getElementById('goalDepositAmount'),
+
+    debtDialog: document.getElementById('debtDialog'),
+    debtDialogTitle: document.getElementById('debtDialogTitle'),
+    debtForm: document.getElementById('debtForm'),
+    debtEditId: document.getElementById('debtEditId'),
+    debtDirection: document.getElementById('debtDirection'),
+    debtPerson: document.getElementById('debtPerson'),
+    debtAmount: document.getElementById('debtAmount'),
+    debtNote: document.getElementById('debtNote'),
+    debtDate: document.getElementById('debtDate'),
+    debtDeleteBtn: document.getElementById('debtDeleteBtn'),
 
     // Wallet Modal
     walletDialog: document.getElementById('walletDialog'),
@@ -495,7 +557,10 @@
       ? raw.skippedRecurring
       : {};
 
-    return { wallets, budgets, recurring, customCategories, customSubcategories, theme: { mode, accent }, skippedRecurring };
+    const savingsGoals = Array.isArray(raw.savingsGoals) ? raw.savingsGoals : [];
+    const sharedDebts = Array.isArray(raw.sharedDebts) ? raw.sharedDebts : [];
+
+    return { wallets, budgets, recurring, customCategories, customSubcategories, savingsGoals, sharedDebts, theme: { mode, accent }, skippedRecurring };
   }
 
   function applyTheme(mode, accent) {
@@ -1076,7 +1141,13 @@
       const btn = tabMap[key];
       btn.setAttribute('aria-selected', String(isSelected));
       btn.tabIndex = isSelected ? 0 : -1;
-      els.panels[key].hidden = !isSelected;
+      const panel = els.panels[key];
+      panel.hidden = !isSelected;
+      if (isSelected) {
+        panel.classList.remove('panel-enter');
+        void panel.offsetWidth;
+        panel.classList.add('panel-enter');
+      }
     }
 
     els.monthPickerBar.hidden = state.activeTab === 'manage';
@@ -1401,6 +1472,14 @@
   }
 
   function renderTransactionList(monthItems) {
+    for (const btn of els.sortBtns) {
+      const active = (btn.dataset.sort || 'latest') === state.sortOrder;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.className = active
+        ? 'sort-btn flex-1 rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate surface-card shadow-xs text-main'
+        : 'sort-btn flex-1 rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate text-muted';
+    }
+
     if (state.filterWallet !== 'all') {
       els.walletFilterBadge.hidden = false;
       els.walletFilterText.textContent = `กำลังกรองเฉพาะกระเป๋า: ${state.filterWallet}`;
@@ -1427,6 +1506,81 @@
     }
 
     els.emptyState.hidden = true;
+
+    const buildTxRow = (tx, showDateTag = false) => {
+      const isTransfer = tx.type === 'transfer';
+      const isIncome = tx.type === 'income';
+      const meta = getCategoryMeta(tx.type, tx.category);
+      const accName = tx.account || DEFAULT_ACCOUNT_NAME;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-full flex items-center justify-between gap-3 px-3.5 py-3 text-left hover:opacity-90 transition min-h-[60px]';
+
+      const left = document.createElement('div');
+      left.className = 'flex items-center gap-3 min-w-0';
+
+      const iconBox = document.createElement('span');
+      iconBox.className = `flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-lg ${meta.bg}`;
+      iconBox.setAttribute('aria-hidden', 'true');
+      iconBox.textContent = meta.icon;
+
+      const textWrap = document.createElement('div');
+      textWrap.className = 'min-w-0';
+
+      const catTitle = document.createElement('p');
+      catTitle.className = 'text-sm font-semibold text-main truncate';
+      const parsedCat = parseCategoryPath(tx.category);
+      catTitle.textContent = isTransfer
+        ? `โอน: ${accName} → ${tx.to_account || ''}`
+        : (parsedCat.sub ? `${parsedCat.main} · ${parsedCat.sub}` : (parsedCat.main || meta.label));
+
+      const dateTag = showDateTag && tx.date ? `${Number(tx.date.split('-')[2])} ${THAI_MONTHS_SHORT[Number(tx.date.split('-')[1]) - 1] || ''}` : '';
+      const baseSub = isTransfer
+        ? (tx.note || 'โอนย้ายระหว่างกระเป๋า')
+        : (tx.note ? `${accName} · ${tx.note}` : accName);
+
+      const subLine = document.createElement('p');
+      subLine.className = 'text-xs text-muted truncate mt-0.5';
+      subLine.textContent = dateTag ? `${dateTag} · ${baseSub}` : baseSub;
+
+      textWrap.append(catTitle, subLine);
+      left.append(iconBox, textWrap);
+
+      const amountEl = document.createElement('span');
+      amountEl.className = `shrink-0 text-sm font-bold tabular-nums ${
+        isTransfer ? 'text-blue-500' : isIncome ? 'text-emerald-500' : 'text-rose-500'
+      }`;
+      amountEl.textContent = isTransfer
+        ? formatBaht(tx.amount)
+        : formatBaht(isIncome ? tx.amount : -tx.amount, { showSign: true });
+
+      btn.append(left, amountEl);
+      btn.addEventListener('click', () => openEditTransaction(tx.id));
+      return btn;
+    };
+
+    if (state.sortOrder !== 'latest') {
+      const sorted = filtered.toSorted((a, b) => {
+        const diff = (Number(a.amount) || 0) - (Number(b.amount) || 0);
+        return state.sortOrder === 'amount_desc' ? -diff : diff;
+      });
+      const section = document.createElement('section');
+      section.className = 'space-y-2 tx-group-enter';
+      const header = document.createElement('div');
+      header.className = 'flex items-center justify-between px-1';
+      const title = document.createElement('h3');
+      title.className = 'text-xs font-semibold text-muted';
+      title.textContent = `${state.sortOrder === 'amount_desc' ? 'เรียงจากมาก → น้อย' : 'เรียงจากน้อย → มาก'} (${sorted.length} รายการ)`;
+      header.appendChild(title);
+
+      const card = document.createElement('div');
+      card.className = 'overflow-hidden rounded-2xl border surface-card shadow-xs divider-soft';
+      card.replaceChildren(...sorted.map((tx) => buildTxRow(tx, true)));
+      section.append(header, card);
+      els.txList.replaceChildren(section);
+      return;
+    }
 
     const sorted = filtered.toSorted((a, b) => {
       const dateCmp = String(b.date || '').localeCompare(String(a.date || ''));
@@ -1470,55 +1624,7 @@
       const card = document.createElement('div');
       card.className = 'overflow-hidden rounded-2xl border surface-card shadow-xs divider-soft';
 
-      const rows = dayItems.map((tx) => {
-        const isTransfer = tx.type === 'transfer';
-        const isIncome = tx.type === 'income';
-        const meta = getCategoryMeta(tx.type, tx.category);
-        const accName = tx.account || DEFAULT_ACCOUNT_NAME;
-
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'w-full flex items-center justify-between gap-3 px-3.5 py-3 text-left hover:opacity-90 transition min-h-[60px]';
-
-        const left = document.createElement('div');
-        left.className = 'flex items-center gap-3 min-w-0';
-
-        const iconBox = document.createElement('span');
-        iconBox.className = `flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-lg ${meta.bg}`;
-        iconBox.setAttribute('aria-hidden', 'true');
-        iconBox.textContent = meta.icon;
-
-        const textWrap = document.createElement('div');
-        textWrap.className = 'min-w-0';
-
-        const catTitle = document.createElement('p');
-        catTitle.className = 'text-sm font-semibold text-main truncate';
-        const parsedCat = parseCategoryPath(tx.category);
-        catTitle.textContent = isTransfer
-          ? `โอน: ${accName} → ${tx.to_account || ''}`
-          : (parsedCat.sub ? `${parsedCat.main} · ${parsedCat.sub}` : (parsedCat.main || meta.label));
-
-        const subLine = document.createElement('p');
-        subLine.className = 'text-xs text-muted truncate mt-0.5';
-        subLine.textContent = isTransfer
-          ? (tx.note || 'โอนย้ายระหว่างกระเป๋า')
-          : (tx.note ? `${accName} · ${tx.note}` : accName);
-
-        textWrap.append(catTitle, subLine);
-        left.append(iconBox, textWrap);
-
-        const amountEl = document.createElement('span');
-        amountEl.className = `shrink-0 text-sm font-bold tabular-nums ${
-          isTransfer ? 'text-blue-500' : isIncome ? 'text-emerald-500' : 'text-rose-500'
-        }`;
-        amountEl.textContent = isTransfer
-          ? formatBaht(tx.amount)
-          : formatBaht(isIncome ? tx.amount : -tx.amount, { showSign: true });
-
-        btn.append(left, amountEl);
-        btn.addEventListener('click', () => openEditTransaction(tx.id));
-        return btn;
-      });
+      const rows = dayItems.map((tx) => buildTxRow(tx, false));
 
       card.replaceChildren(...rows);
       section.append(header, card);
@@ -1690,6 +1796,19 @@
       }
       els.dashDonutSvg.replaceChildren(track, group);
 
+      const prevDate = new Date(state.selectedYear, state.selectedMonth - 1, 1);
+      const prevYear = prevDate.getFullYear();
+      const prevMonth = prevDate.getMonth();
+      const prevTotals = new Map();
+      for (const tx of state.transactions) {
+        if (tx.type !== type || !tx.date) continue;
+        const [y, m] = tx.date.split('-').map(Number);
+        if (y === prevYear && m - 1 === prevMonth) {
+          const mainCat = parseCategoryPath(tx.category).main;
+          prevTotals.set(mainCat, (prevTotals.get(mainCat) || 0) + (Number(tx.amount) || 0));
+        }
+      }
+
       const catBudgets = state.settings.budgets?.categories || {};
       const cards = entries.map((entry) => {
         const isExpanded = state.expandedDashCategory === entry.name;
@@ -1738,8 +1857,22 @@
         amtEl.textContent = formatBaht(entry.amount);
 
         const pctEl = document.createElement('p');
-        pctEl.className = 'text-[11px] font-semibold text-muted tabular-nums';
-        pctEl.textContent = `${entry.pct.toFixed(1)}%`;
+        pctEl.className = 'text-[11px] font-semibold text-muted tabular-nums flex items-center justify-end gap-1';
+        const prevAmt = prevTotals.get(entry.name) || 0;
+        let momHtml = '';
+        if (prevAmt > 0) {
+          const diffPct = Math.round(((entry.amount - prevAmt) / prevAmt) * 100);
+          if (diffPct > 0) {
+            momHtml = `<span class="${isIncome ? 'text-emerald-500' : 'text-rose-500'}">▲ +${diffPct}%</span> · `;
+          } else if (diffPct < 0) {
+            momHtml = `<span class="${isIncome ? 'text-rose-500' : 'text-emerald-500'}">▼ ${diffPct}%</span> · `;
+          } else {
+            momHtml = `<span>= 0%</span> · `;
+          }
+        } else if (prevTotals.size > 0) {
+          momHtml = `<span class="text-sky-500">ใหม่</span> · `;
+        }
+        pctEl.innerHTML = `${momHtml}<span>${entry.pct.toFixed(1)}%</span>`;
 
         right.append(amtEl, pctEl);
         topRow.append(left, right);
@@ -1819,7 +1952,143 @@
       els.dashCategoryList.replaceChildren(...cards);
     }
 
+    renderDashboardCalendar(monthItems);
     renderTrendAndAnnual();
+  }
+
+  function renderDashboardCalendar(monthItems) {
+    if (!els.dashCalendarGrid) return;
+    const year = state.selectedYear;
+    const month = state.selectedMonth;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const firstWeekday = new Date(year, month, 1).getDay();
+
+    const dayExpenseMap = new Map();
+    const dayTxMap = new Map();
+    let maxDailyExpense = 0;
+
+    for (const tx of monthItems) {
+      if (!tx.date) continue;
+      const list = dayTxMap.get(tx.date) || [];
+      list.push(tx);
+      dayTxMap.set(tx.date, list);
+      if (tx.type === 'expense') {
+        const next = (dayExpenseMap.get(tx.date) || 0) + (Number(tx.amount) || 0);
+        dayExpenseMap.set(tx.date, next);
+        if (next > maxDailyExpense) maxDailyExpense = next;
+      }
+    }
+
+    const today = new Date();
+    const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
+    const countableDays = isCurrentMonth ? Math.min(today.getDate(), daysInMonth) : daysInMonth;
+    let noSpendDays = 0;
+
+    const cells = [];
+    for (let i = 0; i < firstWeekday; i++) {
+      const blank = document.createElement('div');
+      blank.className = 'min-h-[46px]';
+      blank.setAttribute('aria-hidden', 'true');
+      cells.push(blank);
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const spent = Math.round((dayExpenseMap.get(iso) || 0) * 100) / 100;
+      if (day <= countableDays && spent === 0) noSpendDays += 1;
+
+      let heat = 0;
+      if (spent > 0 && maxDailyExpense > 0) {
+        const ratio = spent / maxDailyExpense;
+        heat = ratio >= 0.66 ? 3 : ratio >= 0.3 ? 2 : 1;
+      }
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isSelected = state.selectedCalDate === iso;
+      btn.className = `cal-cell cal-heat-${heat}${isSelected ? ' cal-cell-selected' : ''}`;
+      btn.setAttribute('aria-label', `${day} ${THAI_MONTHS_SHORT[month]} รายจ่าย ${formatBaht(spent)}`);
+
+      const numSpan = document.createElement('span');
+      numSpan.className = 'text-[11px] font-bold leading-none';
+      numSpan.textContent = String(day);
+
+      const amtSpan = document.createElement('span');
+      amtSpan.className = 'text-[9px] font-semibold leading-none opacity-80 truncate max-w-full';
+      amtSpan.textContent = spent > 0 ? formatBaht(spent, { compact: true }) : '-';
+
+      btn.append(numSpan, amtSpan);
+      btn.addEventListener('click', () => {
+        state.selectedCalDate = state.selectedCalDate === iso ? null : iso;
+        renderDashboardCalendar(monthItems);
+      });
+      cells.push(btn);
+    }
+
+    els.dashNoSpendBadge.textContent = `ไม่ใช้เงิน ${noSpendDays} วัน`;
+    els.dashCalendarGrid.replaceChildren(...cells);
+
+    if (!state.selectedCalDate || !state.selectedCalDate.startsWith(`${year}-${String(month + 1).padStart(2, '0')}`)) {
+      els.dashCalendarDayDetail.hidden = true;
+      els.dashCalendarDayDetail.replaceChildren();
+      return;
+    }
+
+    const dayList = dayTxMap.get(state.selectedCalDate) || [];
+    els.dashCalendarDayDetail.hidden = false;
+    els.dashCalendarDayDetail.replaceChildren();
+
+    const head = document.createElement('div');
+    head.className = 'flex items-center justify-between gap-2';
+    const title = document.createElement('p');
+    title.className = 'text-xs font-bold text-main truncate';
+    title.textContent = `${formatThaiDateHeading(state.selectedCalDate)} (${dayList.length} รายการ)`;
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'text-xs font-semibold text-muted px-2 py-0.5 rounded-lg';
+    closeBtn.textContent = 'ปิด';
+    closeBtn.addEventListener('click', () => {
+      state.selectedCalDate = null;
+      renderDashboardCalendar(monthItems);
+    });
+    head.append(title, closeBtn);
+    els.dashCalendarDayDetail.appendChild(head);
+
+    if (dayList.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'text-xs text-emerald-600 font-medium';
+      empty.textContent = '🎉 วันนี้ไม่มีรายรับ-รายจ่าย (No-Spend Day)';
+      els.dashCalendarDayDetail.appendChild(empty);
+      return;
+    }
+
+    for (const tx of dayList) {
+      const isTransfer = tx.type === 'transfer';
+      const isIncome = tx.type === 'income';
+      const meta = getCategoryMeta(tx.type, tx.category);
+      const parsed = parseCategoryPath(tx.category);
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'w-full flex items-center justify-between gap-2 rounded-xl surface-card border px-2.5 py-2 text-left';
+
+      const left = document.createElement('span');
+      left.className = 'text-xs font-semibold text-main truncate';
+      left.textContent = isTransfer
+        ? `⇄ ${tx.account} → ${tx.to_account}`
+        : `${meta.icon} ${parsed.sub || parsed.main}${tx.note ? ` · ${tx.note}` : ''}`;
+
+      const right = document.createElement('span');
+      right.className = `text-xs font-bold tabular-nums shrink-0 ${
+        isTransfer ? 'text-blue-500' : isIncome ? 'text-emerald-500' : 'text-rose-500'
+      }`;
+      right.textContent = isTransfer
+        ? formatBaht(tx.amount)
+        : formatBaht(isIncome ? tx.amount : -tx.amount, { showSign: true });
+
+      row.append(left, right);
+      row.addEventListener('click', () => openEditTransaction(tx.id));
+      els.dashCalendarDayDetail.appendChild(row);
+    }
   }
 
   function renderTrendAndAnnual() {
@@ -2090,6 +2359,211 @@
       });
       els.categoryBudgetList.replaceChildren(...catNodes);
     }
+
+    setWalletSubtab(state.walletSubtab, { animate: false });
+    renderSavingsGoals();
+    renderSharedDebts();
+  }
+
+  function setWalletSubtab(subtab, { animate = true } = {}) {
+    const valid = ['wallets', 'goals', 'debts'];
+    state.walletSubtab = valid.includes(subtab) ? subtab : 'wallets';
+
+    for (const btn of els.walletSubtabBtns) {
+      const active = btn.dataset.walletSubtab === state.walletSubtab;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.className = active
+        ? 'wallet-subtab-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[40px] truncate surface-card shadow-xs text-main'
+        : 'wallet-subtab-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[40px] truncate text-muted';
+    }
+
+    const map = {
+      wallets: els.subpanelWallets,
+      goals: els.subpanelGoals,
+      debts: els.subpanelDebts,
+    };
+    for (const key of valid) {
+      const el = map[key];
+      const show = state.walletSubtab === key;
+      el.hidden = !show;
+      if (show && animate) {
+        el.classList.remove('panel-enter');
+        void el.offsetWidth;
+        el.classList.add('panel-enter');
+      }
+    }
+  }
+
+  function renderSavingsGoals() {
+    const goals = state.settings.savingsGoals || [];
+    let totalSaved = 0;
+    let totalTarget = 0;
+    for (const g of goals) {
+      totalSaved += Number(g.savedAmount) || 0;
+      totalTarget += Number(g.targetAmount) || 0;
+    }
+    const overallPct = totalTarget > 0 ? Math.min(Math.round((totalSaved / totalTarget) * 100), 999) : 0;
+    els.goalsTotalSaved.textContent = formatBaht(totalSaved, { compact: true });
+    els.goalsTotalTarget.textContent = `/ ${formatBaht(totalTarget, { compact: true })}`;
+    els.goalsOverallPct.textContent = `${overallPct}%`;
+
+    if (goals.length === 0) {
+      els.goalsEmptyState.hidden = false;
+      els.goalsList.replaceChildren();
+      return;
+    }
+    els.goalsEmptyState.hidden = true;
+
+    const cards = goals.map((g) => {
+      const saved = Math.max(0, Number(g.savedAmount) || 0);
+      const target = Math.max(1, Number(g.targetAmount) || 1);
+      const pct = Math.round((saved / target) * 100);
+      const barPct = Math.min(pct, 100);
+      const done = saved >= target;
+
+      const card = document.createElement('div');
+      card.className = 'rounded-2xl border surface-subtle p-3.5 space-y-2';
+
+      const top = document.createElement('div');
+      top.className = 'flex items-center justify-between gap-2';
+
+      const left = document.createElement('div');
+      left.className = 'flex items-center gap-2.5 min-w-0';
+
+      const icon = document.createElement('span');
+      icon.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl surface-card border text-lg';
+      icon.textContent = g.icon || '🎯';
+
+      const info = document.createElement('div');
+      info.className = 'min-w-0';
+      const title = document.createElement('p');
+      title.className = 'text-sm font-bold text-main truncate';
+      title.textContent = g.name;
+      const sub = document.createElement('p');
+      sub.className = 'text-[11px] text-muted tabular-nums truncate';
+      sub.textContent = `${formatBaht(saved, { compact: true })} / ${formatBaht(target, { compact: true })} (${pct}%)${g.targetDate ? ` · เป้า ${g.targetDate}` : ''}`;
+      info.append(title, sub);
+      left.append(icon, info);
+
+      const actions = document.createElement('div');
+      actions.className = 'flex items-center gap-1.5 shrink-0';
+
+      const depositBtn = document.createElement('button');
+      depositBtn.type = 'button';
+      depositBtn.className = 'rounded-xl btn-accent px-2.5 py-1.5 text-xs font-semibold min-h-[34px] whitespace-nowrap';
+      depositBtn.textContent = done ? '✓ ครบแล้ว' : '+ เติม';
+      depositBtn.addEventListener('click', () => openGoalDepositModal(g));
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'rounded-xl border surface-card px-2 py-1.5 text-[11px] font-semibold text-muted min-h-[34px]';
+      editBtn.textContent = 'แก้';
+      editBtn.addEventListener('click', () => openGoalModal(g));
+
+      actions.append(depositBtn, editBtn);
+      top.append(left, actions);
+
+      const track = document.createElement('div');
+      track.className = 'h-2 w-full overflow-hidden rounded-full surface-card border';
+      const bar = document.createElement('div');
+      bar.className = `h-full rounded-full transition-all duration-300 ${done ? 'bg-emerald-500' : 'btn-accent'}`;
+      bar.style.width = `${barPct}%`;
+      track.appendChild(bar);
+
+      card.append(top, track);
+      return card;
+    });
+    els.goalsList.replaceChildren(...cards);
+  }
+
+  function renderSharedDebts() {
+    const allDebts = state.settings.sharedDebts || [];
+    let owedToMe = 0;
+    let iOwe = 0;
+    for (const d of allDebts) {
+      if (d.settled) continue;
+      const amt = Number(d.amount) || 0;
+      if (d.direction === 'i_owe') iOwe += amt;
+      else owedToMe += amt;
+    }
+    els.debtsOwedToMe.textContent = formatBaht(owedToMe);
+    els.debtsIOwe.textContent = formatBaht(iOwe);
+
+    for (const btn of els.debtFilterBtns) {
+      const active = (btn.dataset.debtFilter || 'open') === state.debtFilter;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.className = active
+        ? 'debt-filter-btn flex-1 rounded-lg py-1.5 text-xs font-semibold min-h-[36px] surface-card shadow-xs text-main'
+        : 'debt-filter-btn flex-1 rounded-lg py-1.5 text-xs font-semibold min-h-[36px] text-muted';
+    }
+
+    const list = state.debtFilter === 'all'
+      ? allDebts
+      : allDebts.filter((d) => !d.settled);
+
+    if (list.length === 0) {
+      els.debtsEmptyState.hidden = false;
+      els.debtsList.replaceChildren();
+      return;
+    }
+    els.debtsEmptyState.hidden = true;
+
+    const sorted = list.toSorted((a, b) => {
+      if (Boolean(a.settled) !== Boolean(b.settled)) return a.settled ? 1 : -1;
+      return String(b.date || '').localeCompare(String(a.date || ''));
+    });
+
+    const rows = sorted.map((d) => {
+      const isOwedToMe = d.direction !== 'i_owe';
+      const card = document.createElement('div');
+      card.className = `rounded-2xl border surface-subtle p-3 flex items-center justify-between gap-2 ${d.settled ? 'opacity-60' : ''}`;
+
+      const leftBtn = document.createElement('button');
+      leftBtn.type = 'button';
+      leftBtn.className = 'flex items-center gap-2.5 min-w-0 flex-1 text-left';
+      leftBtn.addEventListener('click', () => openDebtModal(d));
+
+      const badge = document.createElement('span');
+      badge.className = `flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-sm font-bold ${
+        isOwedToMe ? 'bg-emerald-500/15 text-emerald-600' : 'bg-rose-500/15 text-rose-600'
+      }`;
+      badge.textContent = isOwedToMe ? '↓' : '↑';
+
+      const textWrap = document.createElement('div');
+      textWrap.className = 'min-w-0';
+      const title = document.createElement('p');
+      title.className = `text-sm font-bold text-main truncate ${d.settled ? 'line-through' : ''}`;
+      title.textContent = `${d.person}${d.note ? ` · ${d.note}` : ''}`;
+      const sub = document.createElement('p');
+      sub.className = 'text-[11px] text-muted truncate';
+      sub.textContent = `${isOwedToMe ? 'รอรับคืน' : 'ต้องจ่ายคืน'}${d.date ? ` · ${d.date}` : ''}`;
+      textWrap.append(title, sub);
+      leftBtn.append(badge, textWrap);
+
+      const right = document.createElement('div');
+      right.className = 'flex items-center gap-1.5 shrink-0';
+
+      const amt = document.createElement('span');
+      amt.className = `text-sm font-bold tabular-nums ${isOwedToMe ? 'text-emerald-500' : 'text-rose-500'}`;
+      amt.textContent = formatBaht(d.amount);
+
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.className = d.settled
+        ? 'rounded-xl border surface-card px-2 py-1.5 text-[11px] font-semibold text-muted min-h-[34px]'
+        : 'rounded-xl btn-accent px-2.5 py-1.5 text-[11px] font-semibold min-h-[34px] whitespace-nowrap';
+      toggleBtn.textContent = d.settled ? 'คืนค่า' : '✓ เคลียร์';
+      toggleBtn.addEventListener('click', () => {
+        d.settled = !d.settled;
+        persistSettings();
+        showToast(d.settled ? 'ทำเครื่องหมายว่าเคลียร์ยอดแล้ว' : 'เปลี่ยนกลับเป็นค้างจ่ายแล้ว');
+      });
+
+      right.append(amt, toggleBtn);
+      card.append(leftBtn, right);
+      return card;
+    });
+    els.debtsList.replaceChildren(...rows);
   }
 
   // ==================== Rendering: Manage Tab ====================
@@ -2434,10 +2908,161 @@
     }
   }
 
+  function evaluateMathExpression(raw) {
+    const expr = String(raw || '')
+      .replace(/,/g, '')
+      .replace(/×/g, '*')
+      .replace(/÷/g, '/')
+      .replace(/\s+/g, '');
+    if (!expr) return NaN;
+    if (!/^[\d.+\-*/]+$/.test(expr)) return NaN;
+
+    const tokens = expr.match(/(\d+(?:\.\d+)?|\.\d+|[+\-*/])/g);
+    if (!tokens || tokens.join('') !== expr) return NaN;
+
+    // Handle unary leading minus or plus
+    const normalized = [];
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      if ((tok === '-' || tok === '+') && (i === 0 || '+-*/'.includes(tokens[i - 1]))) {
+        const next = tokens[i + 1];
+        if (!next || '+-*/'.includes(next)) return NaN;
+        normalized.push(tok === '-' ? String(-Number(next)) : String(Number(next)));
+        i += 1;
+      } else {
+        normalized.push(tok);
+      }
+    }
+
+    if (normalized.length === 0 || '+-*/'.includes(normalized[normalized.length - 1])) return NaN;
+
+    // First pass: * and /
+    const addSubStack = [];
+    let idx = 0;
+    while (idx < normalized.length) {
+      const tok = normalized[idx];
+      if (tok === '*' || tok === '/') {
+        const left = addSubStack.pop();
+        const right = Number(normalized[idx + 1]);
+        if (!Number.isFinite(left) || !Number.isFinite(right)) return NaN;
+        if (tok === '/' && right === 0) return NaN;
+        addSubStack.push(tok === '*' ? left * right : left / right);
+        idx += 2;
+      } else if (tok === '+' || tok === '-') {
+        addSubStack.push(tok);
+        idx += 1;
+      } else {
+        const num = Number(tok);
+        if (!Number.isFinite(num)) return NaN;
+        addSubStack.push(num);
+        idx += 1;
+      }
+    }
+
+    // Second pass: + and -
+    let result = Number(addSubStack[0]);
+    if (!Number.isFinite(result)) return NaN;
+    for (let i = 1; i < addSubStack.length; i += 2) {
+      const op = addSubStack[i];
+      const rhs = Number(addSubStack[i + 1]);
+      if (!Number.isFinite(rhs)) return NaN;
+      result = op === '+' ? result + rhs : result - rhs;
+    }
+    return Number.isFinite(result) ? Math.round(result * 100) / 100 : NaN;
+  }
+
   function parseAmountInput(raw) {
-    const normalized = String(raw || '').replace(/,/g, '').trim();
-    if (!/^\d+(\.\d{0,2})?$/.test(normalized)) return NaN;
-    return Number(normalized);
+    return evaluateMathExpression(raw);
+  }
+
+  function updateAmountCalcPreview() {
+    if (!els.txAmountCalcPreview) return;
+    const raw = els.txAmount.value.trim();
+    const hasOp = /[+\-*/×÷]/.test(raw.replace(/^-/, ''));
+    if (!hasOp) {
+      els.txAmountCalcPreview.hidden = true;
+      els.txAmountCalcPreview.textContent = '';
+      return;
+    }
+    const val = evaluateMathExpression(raw);
+    if (Number.isFinite(val) && val > 0) {
+      els.txAmountCalcPreview.textContent = `= ${formatBaht(val)}`;
+      els.txAmountCalcPreview.hidden = false;
+    } else {
+      els.txAmountCalcPreview.hidden = true;
+      els.txAmountCalcPreview.textContent = '';
+    }
+  }
+
+  function populateNoteDatalist() {
+    if (!els.txNoteDatalist) return;
+    const seen = new Set();
+    const notes = [];
+    for (let i = state.transactions.length - 1; i >= 0; i--) {
+      const n = String(state.transactions[i].note || '').trim();
+      if (!n || seen.has(n)) continue;
+      seen.add(n);
+      notes.push(n);
+      if (notes.length >= 40) break;
+    }
+    els.txNoteDatalist.replaceChildren(
+      ...notes.map((n) => {
+        const opt = document.createElement('option');
+        opt.value = n;
+        return opt;
+      }),
+    );
+  }
+
+  function updateNoteCategorySuggestion() {
+    if (!els.txNoteSuggestBtn) return;
+    if (state.editingId) {
+      els.txNoteSuggestBtn.hidden = true;
+      return;
+    }
+    const type = els.typeIncome.checked ? 'income' : els.typeTransfer.checked ? 'transfer' : 'expense';
+    if (type === 'transfer') {
+      els.txNoteSuggestBtn.hidden = true;
+      return;
+    }
+    const query = els.txNote.value.trim().toLowerCase();
+    if (query.length < 2) {
+      els.txNoteSuggestBtn.hidden = true;
+      return;
+    }
+
+    const scoreMap = new Map();
+    for (const tx of state.transactions) {
+      if (tx.type !== type || !tx.note || !tx.category) continue;
+      const n = String(tx.note).trim().toLowerCase();
+      if (!n) continue;
+      let pts = 0;
+      if (n === query) pts = 5;
+      else if (n.startsWith(query) || query.startsWith(n)) pts = 3;
+      else if (n.includes(query) || query.includes(n)) pts = 1;
+      if (pts > 0) {
+        scoreMap.set(tx.category, (scoreMap.get(tx.category) || 0) + pts);
+      }
+    }
+
+    let bestCat = '';
+    let bestScore = 0;
+    for (const [cat, score] of scoreMap.entries()) {
+      if (score > bestScore) {
+        bestScore = score;
+        bestCat = cat;
+      }
+    }
+
+    if (!bestCat) {
+      els.txNoteSuggestBtn.hidden = true;
+      return;
+    }
+    const parsed = parseCategoryPath(bestCat);
+    const label = parsed.sub ? `${parsed.main} · ${parsed.sub}` : parsed.main;
+    els.txNoteSuggestBtn.dataset.suggestCat = bestCat;
+    els.txNoteSuggestBtn.textContent = `✨ แนะนำหมวด: ${label} (แตะเพื่อใช้)`;
+    els.txNoteSuggestBtn.hidden = false;
   }
 
   function validateAmountField() {
@@ -2484,7 +3109,11 @@
     els.txId.value = '';
     els.txDialogTitle.textContent = defaultType === 'transfer' ? 'โอนเงินระหว่างกระเป๋า' : 'จดรายการใหม่';
     els.txSubmitBtn.textContent = 'บันทึกรายการ';
+    els.txDuplicateBtn.hidden = true;
     els.txDeleteBtn.hidden = true;
+    els.txAmountCalcPreview.hidden = true;
+    els.txNoteSuggestBtn.hidden = true;
+    populateNoteDatalist();
 
     els.typeExpense.checked = defaultType === 'expense';
     els.typeIncome.checked = defaultType === 'income';
@@ -2513,7 +3142,11 @@
     els.txId.value = tx.id;
     els.txDialogTitle.textContent = 'แก้ไขรายการ';
     els.txSubmitBtn.textContent = 'บันทึกการแก้ไข';
+    els.txDuplicateBtn.hidden = false;
     els.txDeleteBtn.hidden = false;
+    els.txAmountCalcPreview.hidden = true;
+    els.txNoteSuggestBtn.hidden = true;
+    populateNoteDatalist();
 
     const type = ['income', 'expense', 'transfer'].includes(tx.type) ? tx.type : 'expense';
     els.typeIncome.checked = type === 'income';
@@ -3022,6 +3655,105 @@
     }
   }
 
+  function openGoalModal(goal = null) {
+    els.goalEditId.value = goal ? goal.id : '';
+    els.goalDialogTitle.textContent = goal ? 'แก้ไขเป้าหมายการออม' : 'เพิ่มเป้าหมายการออม';
+    els.goalIcon.value = goal ? (goal.icon || '🎯') : '🎯';
+    els.goalName.value = goal ? (goal.name || '') : '';
+    els.goalTarget.value = goal ? String(Number(goal.targetAmount) || '') : '';
+    els.goalSaved.value = goal ? String(Number(goal.savedAmount) || 0) : '0';
+    els.goalTargetDate.value = goal ? (goal.targetDate || '') : '';
+    els.goalDeleteBtn.hidden = !goal;
+    openDialog(els.goalDialog);
+    requestAnimationFrame(() => els.goalName.focus());
+  }
+
+  async function handleGoalSubmit(event) {
+    event.preventDefault();
+    const id = els.goalEditId.value;
+    const icon = els.goalIcon.value.trim() || '🎯';
+    const name = els.goalName.value.trim();
+    const targetAmount = Math.max(1, parseAmountInput(els.goalTarget.value) || 0);
+    const savedRaw = parseAmountInput(els.goalSaved.value);
+    const savedAmount = Math.max(0, Number.isFinite(savedRaw) ? savedRaw : 0);
+    const targetDate = els.goalTargetDate.value.trim();
+    if (!name || !Number.isFinite(targetAmount) || targetAmount <= 0) return;
+
+    const list = state.settings.savingsGoals || [];
+    if (id) {
+      const idx = list.findIndex((g) => g.id === id);
+      if (idx >= 0) {
+        list[idx] = { ...list[idx], icon, name, targetAmount, savedAmount, targetDate };
+      }
+    } else {
+      list.push({ id: generateId(), icon, name, targetAmount, savedAmount, targetDate });
+    }
+    state.settings.savingsGoals = list;
+    await closeDialog(els.goalDialog);
+    persistSettings();
+    showToast(id ? 'แก้ไขเป้าหมายแล้ว' : 'เพิ่มเป้าหมายการออมแล้ว');
+  }
+
+  function openGoalDepositModal(goal) {
+    if (!goal) return;
+    state.activeDepositGoalId = goal.id;
+    els.goalDepositTitle.textContent = `${goal.icon || '🎯'} เติมเงิน: ${goal.name}`;
+    els.goalDepositAmount.value = '';
+    openDialog(els.goalDepositDialog);
+    requestAnimationFrame(() => els.goalDepositAmount.focus());
+  }
+
+  async function handleGoalDepositSubmit(event) {
+    event.preventDefault();
+    const delta = parseAmountInput(els.goalDepositAmount.value);
+    if (!Number.isFinite(delta) || delta === 0) return;
+    const list = state.settings.savingsGoals || [];
+    const target = list.find((g) => g.id === state.activeDepositGoalId);
+    if (!target) return;
+    target.savedAmount = Math.max(0, Math.round(((Number(target.savedAmount) || 0) + delta) * 100) / 100);
+    await closeDialog(els.goalDepositDialog);
+    persistSettings();
+    showToast(delta > 0 ? `เติมยอดออม ${formatBaht(delta)} แล้ว` : `ปรับลดยอดออม ${formatBaht(Math.abs(delta))} แล้ว`);
+  }
+
+  function openDebtModal(debt = null) {
+    els.debtEditId.value = debt ? debt.id : '';
+    els.debtDialogTitle.textContent = debt ? 'แก้ไขยอดแชร์ / ค้างจ่าย' : 'เพิ่มรายการยอดแชร์ / ค้างจ่าย';
+    els.debtDirection.value = debt ? (debt.direction || 'owed_to_me') : 'owed_to_me';
+    els.debtPerson.value = debt ? (debt.person || '') : '';
+    els.debtAmount.value = debt ? String(Number(debt.amount) || '') : '';
+    els.debtNote.value = debt ? (debt.note || '') : '';
+    els.debtDate.value = debt ? (debt.date || getTodayLocalISO()) : getTodayLocalISO();
+    els.debtDeleteBtn.hidden = !debt;
+    openDialog(els.debtDialog);
+    requestAnimationFrame(() => els.debtPerson.focus());
+  }
+
+  async function handleDebtSubmit(event) {
+    event.preventDefault();
+    const id = els.debtEditId.value;
+    const direction = els.debtDirection.value === 'i_owe' ? 'i_owe' : 'owed_to_me';
+    const person = els.debtPerson.value.trim();
+    const amount = parseAmountInput(els.debtAmount.value);
+    const note = els.debtNote.value.trim();
+    const date = els.debtDate.value.trim() || getTodayLocalISO();
+    if (!person || !Number.isFinite(amount) || amount <= 0) return;
+
+    const list = state.settings.sharedDebts || [];
+    if (id) {
+      const idx = list.findIndex((d) => d.id === id);
+      if (idx >= 0) {
+        list[idx] = { ...list[idx], direction, person, amount, note, date };
+      }
+    } else {
+      list.push({ id: generateId(), direction, person, amount, note, date, settled: false });
+    }
+    state.settings.sharedDebts = list;
+    await closeDialog(els.debtDialog);
+    persistSettings();
+    showToast(id ? 'แก้ไขรายการค้างจ่ายแล้ว' : 'เพิ่มรายการค้างจ่ายแล้ว');
+  }
+
   // ==================== Event Wiring ====================
   function bindEvents() {
     setupDialog(els.txDialog);
@@ -3030,6 +3762,9 @@
     setupDialog(els.recurringDialog);
     setupDialog(els.customCatDialog);
     setupDialog(els.customSubcatDialog);
+    setupDialog(els.goalDialog);
+    setupDialog(els.goalDepositDialog);
+    setupDialog(els.debtDialog);
     setupDialog(els.settingsDialog);
     setupDialog(els.confirmDialog);
 
@@ -3112,7 +3847,7 @@
       });
     }
 
-    // Filter pills
+    // Filter pills & Sort
     for (const btn of els.filterBtns) {
       btn.addEventListener('click', () => {
         state.filterType = btn.dataset.filter || 'all';
@@ -3120,6 +3855,52 @@
         renderApp();
       });
     }
+    for (const btn of els.sortBtns) {
+      btn.addEventListener('click', () => {
+        state.sortOrder = btn.dataset.sort || 'latest';
+        renderTransactionList(getMonthTransactions());
+      });
+    }
+
+    // Wallets sub-tabs, Goals & Debts
+    for (const btn of els.walletSubtabBtns) {
+      btn.addEventListener('click', () => setWalletSubtab(btn.dataset.walletSubtab || 'wallets'));
+    }
+    for (const btn of els.debtFilterBtns) {
+      btn.addEventListener('click', () => {
+        state.debtFilter = btn.dataset.debtFilter || 'open';
+        renderSharedDebts();
+      });
+    }
+    els.addGoalBtn.addEventListener('click', () => openGoalModal());
+    els.goalForm.addEventListener('submit', handleGoalSubmit);
+    els.goalDeleteBtn.addEventListener('click', async () => {
+      const id = els.goalEditId.value;
+      state.settings.savingsGoals = (state.settings.savingsGoals || []).filter((g) => g.id !== id);
+      await closeDialog(els.goalDialog);
+      persistSettings();
+      showToast('ลบเป้าหมายการออมแล้ว');
+    });
+    els.goalDepositDialog.addEventListener('click', (event) => {
+      const btn = event.target.closest('[data-goal-quick]');
+      if (!btn) return;
+      const delta = Number(btn.dataset.goalQuick);
+      if (!Number.isFinite(delta)) return;
+      const curr = parseAmountInput(els.goalDepositAmount.value);
+      const next = (Number.isFinite(curr) ? curr : 0) + delta;
+      els.goalDepositAmount.value = String(Math.round(next * 100) / 100);
+    });
+    els.goalDepositForm.addEventListener('submit', handleGoalDepositSubmit);
+
+    els.addDebtBtn.addEventListener('click', () => openDebtModal());
+    els.debtForm.addEventListener('submit', handleDebtSubmit);
+    els.debtDeleteBtn.addEventListener('click', async () => {
+      const id = els.debtEditId.value;
+      state.settings.sharedDebts = (state.settings.sharedDebts || []).filter((d) => d.id !== id);
+      await closeDialog(els.debtDialog);
+      persistSettings();
+      showToast('ลบรายการค้างจ่ายแล้ว');
+    });
 
     // Wallets & Budgets Tab actions
     els.addWalletBtn.addEventListener('click', () => openWalletModal());
@@ -3193,8 +3974,29 @@
       if (!btn) return;
       if (btn.dataset.clearAmount === 'true') {
         els.txAmount.value = '';
+        updateAmountCalcPreview();
         clearFieldError(els.txAmount, els.txAmountError);
         els.txAmount.focus();
+        return;
+      }
+      if (btn.dataset.calcOp) {
+        const op = btn.dataset.calcOp;
+        const curr = els.txAmount.value.trim();
+        if (!curr && op !== '-') return;
+        els.txAmount.value = /[+\-*/×÷]$/.test(curr) ? `${curr.slice(0, -1)}${op}` : `${curr}${op}`;
+        updateAmountCalcPreview();
+        els.txAmount.focus();
+        return;
+      }
+      if (btn.dataset.calcEval === 'true') {
+        const val = evaluateMathExpression(els.txAmount.value);
+        if (Number.isFinite(val) && val > 0) {
+          els.txAmount.value = Number.isInteger(val) ? String(val) : val.toFixed(2);
+          updateAmountCalcPreview();
+          clearFieldError(els.txAmount, els.txAmountError);
+        } else {
+          validateAmountField();
+        }
         return;
       }
       const delta = Number(btn.dataset.addAmount);
@@ -3203,6 +4005,7 @@
       const next = (Number.isFinite(current) ? current : 0) + delta;
       const rounded = Math.round(next * 100) / 100;
       els.txAmount.value = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2);
+      updateAmountCalcPreview();
       clearFieldError(els.txAmount, els.txAmountError);
     });
 
@@ -3218,12 +4021,35 @@
     });
 
     els.txAmount.addEventListener('input', () => {
-      const cleaned = els.txAmount.value.replace(/[^\d.,]/g, '');
+      const cleaned = els.txAmount.value.replace(/[^\d.,+\-*/×÷\s]/g, '');
       if (cleaned !== els.txAmount.value) els.txAmount.value = cleaned;
+      updateAmountCalcPreview();
       if (els.txAmount.getAttribute('aria-invalid') === 'true') validateAmountField();
     });
     els.txAmount.addEventListener('blur', () => {
       if (els.txAmount.value.trim()) validateAmountField();
+    });
+
+    els.txNote.addEventListener('input', updateNoteCategorySuggestion);
+    els.txNoteSuggestBtn.addEventListener('click', () => {
+      const cat = els.txNoteSuggestBtn.dataset.suggestCat;
+      const type = els.typeIncome.checked ? 'income' : 'expense';
+      if (cat) {
+        renderCategoryGrid(type, cat);
+        els.txNoteSuggestBtn.hidden = true;
+      }
+    });
+
+    els.txDuplicateBtn.addEventListener('click', () => {
+      state.editingId = null;
+      els.txId.value = '';
+      els.txDate.value = getTodayLocalISO();
+      syncQuickDateButtons();
+      els.txDialogTitle.textContent = 'จดซ้ำรายการ (ใหม่)';
+      els.txSubmitBtn.textContent = 'บันทึกรายการใหม่';
+      els.txDuplicateBtn.hidden = true;
+      els.txDeleteBtn.hidden = true;
+      showToast('คัดลอกข้อมูลเป็นรายการวันนี้แล้ว กดบันทึกได้เลย');
     });
 
     els.txDate.addEventListener('input', () => {
