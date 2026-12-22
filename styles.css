@@ -1,8 +1,61 @@
 :root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name='color-scheme'][content='light']) {
+    color-scheme: light;
+  }
+
   --font-sans: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --focus-ring: #2563eb;
+  --focus-ring: #3b82f6;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Adaptive Light / Dark Surfaces & Text */
+  --bg-outer: light-dark(#e2e8f0, #020617);
+  --bg-shell: light-dark(#f8fafc, #0b1120);
+  --bg-header: light-dark(rgb(248 250 252 / 0.92), rgb(11 17 32 / 0.92));
+  --bg-card: light-dark(#ffffff, #111827);
+  --bg-subtle: light-dark(#f1f5f9, #1e293b);
+  --bg-pill: light-dark(rgb(226 232 240 / 0.8), rgb(30 41 59 / 0.9));
+  --text-main: light-dark(#0f172a, #f8fafc);
+  --text-muted: light-dark(#64748b, #94a3b8);
+  --border-main: light-dark(rgb(203 213 225 / 0.85), rgb(51 65 85 / 0.8));
+  --border-soft: light-dark(#f1f5f9, #1e293b);
+
+  /* Default Accent Theme (emerald) */
+  --accent: #10b981;
+  --accent-strong: #059669;
+  --accent-soft: light-dark(#ecfdf5, rgb(16 185 129 / 0.16));
+  --accent-grad-from: #10b981;
+  --accent-grad-to: #0d9488;
+}
+
+html[data-accent='indigo'] {
+  --accent: #6366f1;
+  --accent-strong: #4f46e5;
+  --accent-soft: light-dark(#eef2ff, rgb(99 102 241 / 0.18));
+  --accent-grad-from: #6366f1;
+  --accent-grad-to: #2563eb;
+}
+
+html[data-accent='violet'] {
+  --accent: #8b5cf6;
+  --accent-strong: #7c3aed;
+  --accent-soft: light-dark(#f5f3ff, rgb(139 92 246 / 0.18));
+  --accent-grad-from: #8b5cf6;
+  --accent-grad-to: #9333ea;
+}
+
+html[data-accent='rose'] {
+  --accent: #f43f5e;
+  --accent-strong: #e11d48;
+  --accent-soft: light-dark(#fff1f2, rgb(244 63 94 / 0.18));
+  --accent-grad-from: #f43f5e;
+  --accent-grad-to: #e11d48;
 }
 
 html {
@@ -14,8 +67,8 @@ html {
 body {
   font-family: var(--font-sans);
   min-height: 100dvh;
-  background-color: #e2e8f0;
-  color: #0f172a;
+  background-color: var(--bg-outer);
+  color: var(--text-main);
 }
 
 /* Mobile-First Shell (max 480px on desktop) */
@@ -24,17 +77,75 @@ body {
   max-width: 480px;
   min-height: 100dvh;
   margin-inline: auto;
-  background-color: #f8fafc;
+  background-color: var(--bg-shell);
   padding-top: var(--safe-top);
-  padding-bottom: calc(6.5rem + var(--safe-bottom));
+  padding-bottom: calc(8.5rem + var(--safe-bottom));
   position: relative;
 }
 
 @media (min-width: 520px) {
   .app-shell {
-    box-shadow: 0 20px 50px -12px rgb(15 23 42 / 0.16);
-    border-inline: 1px solid rgb(203 213 225 / 0.7);
+    box-shadow: 0 20px 50px -12px rgb(2 6 23 / 0.25);
+    border-inline: 1px solid var(--border-main);
   }
+}
+
+/* Semantic Theme Surface Helpers */
+.surface-header {
+  background-color: var(--bg-header);
+  border-color: var(--border-main);
+}
+
+.surface-card {
+  background-color: var(--bg-card);
+  border-color: var(--border-main);
+  color: var(--text-main);
+}
+
+.surface-subtle {
+  background-color: var(--bg-subtle);
+  border-color: var(--border-main);
+  color: var(--text-main);
+}
+
+.surface-pill {
+  background-color: var(--bg-pill);
+}
+
+.divider-soft > * + * {
+  border-top: 1px solid var(--border-soft);
+}
+
+.text-main {
+  color: var(--text-main);
+}
+
+.text-muted {
+  color: var(--text-muted);
+}
+
+.border-theme {
+  border-color: var(--border-main);
+}
+
+.input-theme {
+  background-color: var(--bg-card);
+  border-color: var(--border-main);
+  color: var(--text-main);
+}
+
+.input-theme::placeholder {
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+.btn-accent {
+  background-image: linear-gradient(135deg, var(--accent-grad-from), var(--accent-grad-to));
+  color: #ffffff;
+}
+
+.btn-accent:hover {
+  filter: brightness(1.06);
 }
 
 .tabular-nums {
@@ -117,14 +228,14 @@ textarea {
 input:user-invalid,
 select:user-invalid {
   border-color: #e11d48;
-  background-color: #fff1f2;
+  background-color: light-dark(#fff1f2, rgb(225 29 72 / 0.14));
 }
 
-/* Floating Action Button anchored inside the 480px shell */
+/* Floating Action Button anchored above Bottom Nav */
 .fab-layer {
   position: fixed;
   inset-inline: 0;
-  bottom: calc(1.25rem + var(--safe-bottom));
+  bottom: calc(5rem + var(--safe-bottom));
   pointer-events: none;
   z-index: 30;
 }
@@ -140,15 +251,70 @@ select:user-invalid {
 
 .fab-btn {
   pointer-events: auto;
-  width: 3.75rem;
-  height: 3.75rem;
+  width: 3.5rem;
+  height: 3.5rem;
   border-radius: 9999px;
-  box-shadow: 0 12px 24px -6px rgb(15 23 42 / 0.35), 0 4px 8px -2px rgb(15 23 42 / 0.2);
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  background-image: linear-gradient(135deg, var(--accent-grad-from), var(--accent-grad-to));
+  color: #ffffff;
+  box-shadow: 0 12px 24px -6px rgb(2 6 23 / 0.38), 0 4px 8px -2px rgb(2 6 23 / 0.22);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.fab-btn:hover {
+  filter: brightness(1.06);
 }
 
 .fab-btn:active {
   transform: scale(0.94);
+}
+
+/* Fixed Bottom Navigation Bar (480px shell) */
+.bottom-nav-layer {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 35;
+  pointer-events: none;
+}
+
+.bottom-nav-bar {
+  pointer-events: auto;
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+  background-color: var(--bg-header);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border-main);
+  padding-bottom: var(--safe-bottom);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.bottom-nav-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  min-height: 58px;
+  padding: 0.35rem 0.25rem;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.bottom-nav-tab[aria-selected='true'] {
+  color: var(--accent);
+}
+
+.bottom-nav-tab[aria-selected='true']::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 22%;
+  border-block-start: 3px solid var(--accent);
+  border-radius: 0 0 4px 4px;
 }
 
 /* =========================================================
@@ -156,15 +322,13 @@ select:user-invalid {
    ========================================================= */
 
 dialog:modal {
-  /* Prevent scroll chaining to background page */
   overscroll-behavior: contain;
 }
 
 dialog::backdrop {
-  /* Make ::backdrop a non-scrollable scroll container to trap scroll */
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgb(15 23 42 / 0);
+  background-color: rgb(2 6 23 / 0);
   backdrop-filter: blur(0px);
   transition-property: background-color, backdrop-filter, display, overlay;
   transition-duration: 0.26s;
@@ -172,7 +336,6 @@ dialog::backdrop {
   transition-behavior: allow-discrete;
 }
 
-/* Base (closed / exit) state for Bottom Sheet */
 dialog.bottom-sheet {
   margin: auto auto 0 auto;
   padding: 0;
@@ -181,9 +344,9 @@ dialog.bottom-sheet {
   max-height: 92dvh;
   border: 0;
   border-radius: 1.5rem 1.5rem 0 0;
-  background-color: #ffffff;
-  color: #0f172a;
-  box-shadow: 0 -16px 40px -10px rgb(15 23 42 / 0.22);
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  box-shadow: 0 -16px 40px -10px rgb(2 6 23 / 0.32);
   opacity: 0;
   overflow-y: auto;
   transition-property: opacity, transform, display, overlay;
@@ -198,18 +361,17 @@ dialog.bottom-sheet {
   }
 }
 
-/* Base (closed / exit) state for Center Modal */
 dialog.center-modal {
   margin: auto;
   padding: 0;
   width: calc(100% - 2rem);
   max-width: 420px;
   max-height: 90dvh;
-  border: 0;
+  border: 1px solid var(--border-main);
   border-radius: 1.25rem;
-  background-color: #ffffff;
-  color: #0f172a;
-  box-shadow: 0 25px 50px -12px rgb(15 23 42 / 0.28);
+  background-color: var(--bg-card);
+  color: var(--text-main);
+  box-shadow: 0 25px 50px -12px rgb(2 6 23 / 0.42);
   opacity: 0;
   overflow-y: auto;
   transition-property: opacity, transform, display, overlay;
@@ -224,7 +386,6 @@ dialog.center-modal {
   }
 }
 
-/* Open state with @starting-style and [data-closing] fallback support */
 :is(dialog.bottom-sheet[open]):where(:not([data-closing])) {
   opacity: 1;
 
@@ -241,11 +402,11 @@ dialog.center-modal {
   }
 
   &::backdrop {
-    background-color: rgb(15 23 42 / 0.52);
+    background-color: rgb(2 6 23 / 0.56);
     backdrop-filter: blur(2px);
 
     @starting-style {
-      background-color: rgb(15 23 42 / 0);
+      background-color: rgb(2 6 23 / 0);
       backdrop-filter: blur(0px);
     }
   }
@@ -267,17 +428,16 @@ dialog.center-modal {
   }
 
   &::backdrop {
-    background-color: rgb(15 23 42 / 0.52);
+    background-color: rgb(2 6 23 / 0.56);
     backdrop-filter: blur(2px);
 
     @starting-style {
-      background-color: rgb(15 23 42 / 0);
+      background-color: rgb(2 6 23 / 0);
       backdrop-filter: blur(0px);
     }
   }
 }
 
-/* Respect reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   dialog.bottom-sheet,
   dialog.center-modal,
@@ -286,7 +446,6 @@ dialog.center-modal {
   }
 }
 
-/* Safe area padding inside bottom sheet */
 .sheet-body {
   padding-bottom: calc(1.25rem + var(--safe-bottom));
 }
@@ -304,13 +463,22 @@ dialog.center-modal {
   box-shadow: 0 4px 12px -2px rgb(5 150 105 / 0.35);
 }
 
+.type-radio-transfer:checked + label {
+  background-color: #2563eb;
+  color: #ffffff;
+  box-shadow: 0 4px 12px -2px rgb(37 99 235 / 0.35);
+}
+
 /* Category Icon Cards */
 .cat-card {
+  background-color: var(--bg-card);
+  border-color: var(--border-main);
+  color: var(--text-main);
   transition: transform 150ms ease-out, box-shadow 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out;
 }
 
 .cat-card:hover {
-  box-shadow: 0 3px 10px -2px rgb(15 23 42 / 0.1);
+  box-shadow: 0 3px 10px -2px rgb(2 6 23 / 0.16);
 }
 
 .cat-card:active {
@@ -318,24 +486,23 @@ dialog.center-modal {
 }
 
 .cat-radio:checked + .cat-card {
-  border-color: #0f172a;
-  background-color: #f1f5f9;
-  box-shadow: 0 0 0 1px #0f172a;
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
 .cat-radio[data-type='expense']:checked + .cat-card {
   border-color: #e11d48;
-  background-color: #fff1f2;
+  background-color: light-dark(#fff1f2, rgb(225 29 72 / 0.18));
   box-shadow: 0 0 0 1px #e11d48;
 }
 
 .cat-radio[data-type='income']:checked + .cat-card {
   border-color: #059669;
-  background-color: #ecfdf5;
+  background-color: light-dark(#ecfdf5, rgb(5 150 105 / 0.18));
   box-shadow: 0 0 0 1px #059669;
 }
 
-/* Smooth spring curve for bottom sheet & modal entry (with ease-out fallback) */
 @media (prefers-reduced-motion: no-preference) {
   dialog.bottom-sheet,
   dialog.center-modal {
@@ -344,7 +511,6 @@ dialog.center-modal {
   }
 }
 
-/* Subtle day-group entrance on compositor (defaults to visible static state) */
 .tx-group-enter {
   opacity: 1;
   transform: none;
@@ -363,7 +529,6 @@ dialog.center-modal {
   }
 }
 
-/* Sync icon spin animation (opt-in to motion) */
 @keyframes spin-slow {
   to {
     transform: rotate(360deg);
@@ -380,7 +545,7 @@ dialog.center-modal {
 .toast-container {
   position: fixed;
   inset-inline: 0;
-  bottom: calc(5.75rem + var(--safe-bottom));
+  bottom: calc(9.25rem + var(--safe-bottom));
   z-index: 40;
   pointer-events: none;
   display: flex;
@@ -397,26 +562,7 @@ dialog.center-modal {
   display: none;
 }
 
-/* =========================================================
-   View Tabs & Dashboard Donut Chart
-   ========================================================= */
-.view-tab {
-  position: relative;
-  color: #475569;
-}
-
-.view-tab[aria-selected='true'] {
-  color: #0f172a;
-}
-
-.view-tab[aria-selected='true']::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  border-block-end: 3px solid #0f172a;
-  border-radius: 3px 3px 0 0;
-}
-
+/* Donut Chart Slice */
 .donut-slice {
   cursor: pointer;
   transition: opacity 150ms ease-out;

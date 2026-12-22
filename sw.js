@@ -1,4 +1,4 @@
-const CACHE_NAME = 'expense-tracker-shell-v5';
+const CACHE_NAME = 'expense-tracker-shell-v6';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
