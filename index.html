@@ -451,11 +451,23 @@
             <div class="flex items-center justify-between gap-2">
               <div>
                 <h2 class="text-sm font-bold text-main">หมวดหมู่ที่เพิ่มเอง</h2>
-                <p class="text-xs text-muted">เพิ่มหมวดเฉพาะตัวนอกเหนือจาก 26 หมวดหลัก</p>
+                <p class="text-xs text-muted">เพิ่มหมวดหลักเฉพาะตัวนอกเหนือจากหมวดมาตรฐาน</p>
               </div>
               <button id="addCustomCatBtn" type="button" class="rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่มหมวด</button>
             </div>
             <div id="customCatList" class="space-y-2"></div>
+          </section>
+
+          <!-- Custom Subcategories -->
+          <section aria-label="หมวดย่อยที่เพิ่มเอง" class="rounded-3xl border surface-card p-4 shadow-xs space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-main">หมวดย่อยที่เพิ่มเอง</h2>
+                <p class="text-xs text-muted">เพิ่มหมวดย่อยภายใต้หมวดหลักที่ต้องการ</p>
+              </div>
+              <button id="addCustomSubcatBtn" type="button" class="rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่มหมวดย่อย</button>
+            </div>
+            <div id="customSubcatList" class="space-y-2"></div>
           </section>
 
           <!-- Google Sheets Connection -->
@@ -625,13 +637,17 @@
           </div>
         </div>
 
-        <!-- Category Icon Grid -->
+        <!-- Category Icon Grid & Subcategory Chips -->
         <fieldset id="txCategoryFieldset">
           <legend class="block text-sm font-semibold text-main mb-2">
             หมวดหมู่ <span class="text-rose-500" aria-hidden="true">*</span>
           </legend>
-          <div class="max-h-[216px] overflow-y-auto p-1 -m-1 overscroll-contain">
+          <div class="max-h-[200px] overflow-y-auto p-1 -m-1 overscroll-contain">
             <div id="categoryGrid" class="grid grid-cols-4 gap-2"></div>
+          </div>
+          <div id="txSubcategoryWrap" class="mt-2.5" hidden>
+            <p class="text-xs font-semibold text-muted mb-1">หมวดย่อย <span class="font-normal">(ไม่บังคับ)</span></p>
+            <div id="txSubcategoryChips" class="chip-scroller" role="group" aria-label="เลือกหมวดย่อย"></div>
           </div>
           <p id="txCategoryError" class="mt-1 text-xs font-medium text-rose-500" role="alert" hidden></p>
         </fieldset>
@@ -835,6 +851,36 @@
           <input id="customCatColor" type="color" value="#0ea5e9" class="w-full h-11 rounded-xl border input-theme p-1 cursor-pointer">
         </div>
         <button type="submit" class="w-full min-h-[46px] rounded-xl btn-accent text-sm font-semibold">เพิ่มหมวดหมู่</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- =========================================================
+       Center Modal: Add Custom Subcategory
+       ========================================================= -->
+  <dialog id="customSubcatDialog" class="center-modal" closedby="any" aria-labelledby="customSubcatDialogTitle">
+    <div class="p-5">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-theme">
+        <h2 id="customSubcatDialogTitle" class="text-base font-bold text-main">เพิ่มหมวดย่อยใหม่</h2>
+        <button type="button" data-close-dialog="customSubcatDialog" class="inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted" aria-label="ปิด">✕</button>
+      </div>
+      <form id="customSubcatForm" class="mt-4 space-y-3">
+        <div>
+          <label for="customSubcatType" class="block text-xs font-semibold text-muted mb-1">ประเภท</label>
+          <select id="customSubcatType" class="w-full rounded-xl border input-theme px-3 text-sm">
+            <option value="expense">รายจ่าย</option>
+            <option value="income">รายรับ</option>
+          </select>
+        </div>
+        <div>
+          <label for="customSubcatParent" class="block text-xs font-semibold text-muted mb-1">อยู่ภายใต้หมวดหลัก</label>
+          <select id="customSubcatParent" class="w-full rounded-xl border input-theme px-3 text-sm"></select>
+        </div>
+        <div>
+          <label for="customSubcatName" class="block text-xs font-semibold text-muted mb-1">ชื่อหมวดย่อย</label>
+          <input id="customSubcatName" type="text" maxlength="28" required placeholder="เช่น ร้านตามสั่ง, กาแฟอเมซอน, ค่าทางด่วน" class="w-full rounded-xl border input-theme px-3 text-sm">
+        </div>
+        <button type="submit" class="w-full min-h-[46px] rounded-xl btn-accent text-sm font-semibold">เพิ่มหมวดย่อย</button>
       </form>
     </div>
   </dialog>

@@ -68,6 +68,41 @@
     ],
   };
 
+  const DEFAULT_SUBCATEGORIES = {
+    expense: {
+      'อาหาร': ['ร้านอาหาร/ตามสั่ง', 'เซเว่น/มินิมาร์ท', 'วัตถุดิบทำอาหาร', 'ขนม/ของหวาน', 'เดลิเวอรี'],
+      'กาแฟ/เครื่องดื่ม': ['กาแฟ/ชา', 'น้ำดื่ม/น้ำแข็ง', 'เครื่องดื่มอื่นๆ'],
+      'เดินทาง': ['BTS/MRT', 'วิน/แท็กซี่', 'ที่จอดรถ/ทางด่วน', 'รถทัวร์/เครื่องบิน'],
+      'น้ำมัน/รถ': ['เติมน้ำมัน', 'ล้างรถ/ดูแลรถ', 'ประกัน/พ.ร.บ.รถ', 'ซ่อม/อะไหล่'],
+      'ช้อปปิ้ง': ['เสื้อผ้า/รองเท้า', 'แกดเจ็ต/ไอที', 'ของจุกจิก/ทั่วไป'],
+      'ของใช้ในบ้าน': ['ของใช้ส่วนตัว', 'น้ำยา/ทำความสะอาด', 'ของแต่งบ้าน'],
+      'บิล/ค่าน้ำไฟ': ['ค่าไฟ', 'ค่าน้ำ', 'ค่าส่วนกลาง'],
+      'เน็ต/มือถือ': ['เน็ตบ้าน', 'ค่าโทรศัพท์/เติมเงิน'],
+      'ที่พัก': ['ค่าเช่า/ผ่อนบ้าน', 'ซ่อมแซมบ้าน'],
+      'สุขภาพ': ['ประกันสุขภาพ/มะเร็ง', 'หาหมอ/ยา', 'วิตามิน/อาหารเสริม'],
+      'ความงาม': ['ตัดผม/ทำผม', 'สกินแคร์/เครื่องสำอาง'],
+      'บันเทิง': ['สมาชิก/สตรีมมิง', 'ดูหนัง/คอนเสิร์ต', 'เกม/แอป'],
+      'ท่องเที่ยว': ['ที่พัก/โรงแรม', 'ตั๋ว/ค่าเข้า', 'ของฝาก/ซื้อตอนเที่ยว'],
+      'การศึกษา': ['คอร์สเรียน/หนังสือ', 'เครื่องเขียน/อุปกรณ์'],
+      'สัตว์เลี้ยง': ['อาหารสัตว์', 'หาหมอ/อาบน้ำ'],
+      'ชำระหนี้': ['ผ่อน/จ่ายหนี้', 'บัตรเครดิต'],
+      'การลงทุน/ความรู้': ['สมาชิก/ข้อมูลหุ้น', 'กองทุน/หุ้น'],
+      'สังคม/ของขวัญ': ['จับของขวัญ/ของฝาก', 'ทำบุญ/ซองงาน'],
+    },
+    income: {
+      'เงินเดือน': ['เงินเดือนหลัก', 'โอที/เบี้ยขยัน'],
+      'โบนัส': ['โบนัสประจำปี', 'เงินรางวัล/เบี้ยประชุม'],
+      'ฟรีแลนซ์/เสริม': ['ถ่ายรูป/รับจ้าง', 'งานเสริมทั่วไป'],
+      'ขายของ': ['ขายของออนไลน์', 'ขายของมือสอง'],
+      'ลงทุน/ปันผล': ['เงินปันผล', 'กำไรขายสินทรัพย์'],
+      'ดอกเบี้ย': ['ดอกเบี้ยเงินฝาก', 'ดอกเบี้ยอื่นๆ'],
+      'ค่าเช่า': ['ค่าเช่าที่พัก', 'ค่าเช่าอื่นๆ'],
+      'คืนเงิน': ['แชร์ค่าใช้จ่าย', 'คืนเงินทั่วไป'],
+      'ของขวัญ/ได้มา': ['ของขวัญ/แต๊ะเอีย', 'เงินช่วยเหลือ'],
+      'ยอดตั้งต้น': ['เงินเริ่มต้น', 'เงินสดยกมา'],
+    },
+  };
+
   const currencyFormatter = new Intl.NumberFormat('th-TH', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -83,6 +118,7 @@
       budgets: { overall: 0, categories: {} },
       recurring: [],
       customCategories: { expense: [], income: [] },
+      customSubcategories: { expense: {}, income: {} },
       theme: { mode: 'light dark', accent: 'emerald' },
       skippedRecurring: {},
     };
@@ -100,10 +136,12 @@
     selectedMonth: now.getMonth(), // 0-11
     activeTab: 'history', // 'history' | 'dashboard' | 'wallets' | 'manage'
     dashboardType: 'expense', // 'expense' | 'income'
+    expandedDashCategory: null,
     filterType: 'all', // 'all' | 'expense' | 'income' | 'transfer'
     filterCategory: 'all',
     filterWallet: 'all',
     searchQuery: '',
+    selectedSubcategory: '',
     isSyncing: false,
     editingId: null,
     pendingDeleteId: null,
@@ -211,6 +249,8 @@
     recurringManageList: document.getElementById('recurringManageList'),
     addCustomCatBtn: document.getElementById('addCustomCatBtn'),
     customCatList: document.getElementById('customCatList'),
+    addCustomSubcatBtn: document.getElementById('addCustomSubcatBtn'),
+    customSubcatList: document.getElementById('customSubcatList'),
 
     fabAddBtn: document.getElementById('fabAddBtn'),
     toast: document.getElementById('toast'),
@@ -236,6 +276,8 @@
     txAccountError: document.getElementById('txAccountError'),
     txCategoryFieldset: document.getElementById('txCategoryFieldset'),
     categoryGrid: document.getElementById('categoryGrid'),
+    txSubcategoryWrap: document.getElementById('txSubcategoryWrap'),
+    txSubcategoryChips: document.getElementById('txSubcategoryChips'),
     txCategoryError: document.getElementById('txCategoryError'),
     txDate: document.getElementById('txDate'),
     dateTodayBtn: document.getElementById('dateTodayBtn'),
@@ -281,6 +323,13 @@
     customCatIcon: document.getElementById('customCatIcon'),
     customCatName: document.getElementById('customCatName'),
     customCatColor: document.getElementById('customCatColor'),
+
+    // Custom Subcategory Modal
+    customSubcatDialog: document.getElementById('customSubcatDialog'),
+    customSubcatForm: document.getElementById('customSubcatForm'),
+    customSubcatType: document.getElementById('customSubcatType'),
+    customSubcatParent: document.getElementById('customSubcatParent'),
+    customSubcatName: document.getElementById('customSubcatName'),
 
     // Settings Modal
     settingsDialog: document.getElementById('settingsDialog'),
@@ -423,6 +472,15 @@
       income: Array.isArray(raw.customCategories?.income) ? raw.customCategories.income : [],
     };
 
+    const customSubcategories = {
+      expense: raw.customSubcategories?.expense && typeof raw.customSubcategories.expense === 'object'
+        ? raw.customSubcategories.expense
+        : {},
+      income: raw.customSubcategories?.income && typeof raw.customSubcategories.income === 'object'
+        ? raw.customSubcategories.income
+        : {},
+    };
+
     const mode = ['light dark', 'light', 'dark'].includes(raw.theme?.mode)
       ? raw.theme.mode
       : 'light dark';
@@ -434,7 +492,7 @@
       ? raw.skippedRecurring
       : {};
 
-    return { wallets, budgets, recurring, customCategories, theme: { mode, accent }, skippedRecurring };
+    return { wallets, budgets, recurring, customCategories, customSubcategories, theme: { mode, accent }, skippedRecurring };
   }
 
   function applyTheme(mode, accent) {
@@ -575,12 +633,40 @@
     return `tx-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
   }
 
+  function parseCategoryPath(raw) {
+    const str = String(raw || '').trim();
+    if (!str) return { main: 'อื่นๆ', sub: '', full: 'อื่นๆ' };
+    const idx = str.indexOf(' > ');
+    if (idx === -1) return { main: str, sub: '', full: str };
+    const main = str.slice(0, idx).trim() || 'อื่นๆ';
+    const sub = str.slice(idx + 3).trim();
+    return { main, sub, full: sub ? `${main} > ${sub}` : main };
+  }
+
+  function formatCategoryPath(main, sub) {
+    const m = String(main || '').trim() || 'อื่นๆ';
+    const s = String(sub || '').trim();
+    return s ? `${m} > ${s}` : m;
+  }
+
   function getCategoriesForType(type) {
     const base = CATEGORIES[type] || CATEGORIES.expense;
     const custom = Array.isArray(state.settings.customCategories?.[type])
       ? state.settings.customCategories[type]
       : [];
     return [...base, ...custom];
+  }
+
+  function getSubcategoriesFor(type, mainCategory) {
+    const defaults = DEFAULT_SUBCATEGORIES[type]?.[mainCategory] || [];
+    const custom = Array.isArray(state.settings.customSubcategories?.[type]?.[mainCategory])
+      ? state.settings.customSubcategories[type][mainCategory]
+      : [];
+    const merged = [...defaults];
+    for (const s of custom) {
+      if (!merged.includes(s)) merged.push(s);
+    }
+    return merged;
   }
 
   function getCategoryMeta(type, categoryName) {
@@ -593,13 +679,14 @@
         color: '#2563eb',
       };
     }
+    const { main } = parseCategoryPath(categoryName);
     const list = getCategoriesForType(type);
-    const normalizedName = type === 'income' && categoryName === 'ลงทุน' ? 'ลงทุน/ปันผล' : categoryName;
+    const normalizedName = type === 'income' && main === 'ลงทุน' ? 'ลงทุน/ปันผล' : main;
     const found = list.find((c) => c.id === normalizedName);
     if (found) return found;
     return {
-      id: categoryName || 'อื่นๆ',
-      label: categoryName || 'อื่นๆ',
+      id: main || 'อื่นๆ',
+      label: main || 'อื่นๆ',
       icon: type === 'income' ? '💰' : '🏷️',
       bg: type === 'income' ? 'bg-emerald-500/15 text-emerald-600' : 'bg-slate-500/15 text-slate-500',
       color: '#64748b',
@@ -1230,12 +1317,19 @@
     });
   }
 
+  function matchesCategoryFilter(txCategory, filterValue) {
+    if (filterValue === 'all') return true;
+    const { main, full } = parseCategoryPath(txCategory);
+    if (filterValue.includes(' > ')) return full === filterValue;
+    return main === filterValue;
+  }
+
   function renderCategoryFilterChips(monthItems) {
     const baseItems = getSearchAndTypeFiltered(monthItems).filter((tx) => tx.type !== 'transfer');
     const byCategory =
       typeof Object.groupBy === 'function'
-        ? Object.groupBy(baseItems, (tx) => tx.category || 'อื่นๆ')
-        : groupByDateFallback(baseItems, (tx) => tx.category || 'อื่นๆ');
+        ? Object.groupBy(baseItems, (tx) => parseCategoryPath(tx.category).main)
+        : groupByDateFallback(baseItems, (tx) => parseCategoryPath(tx.category).main);
 
     const entries = Object.keys(byCategory)
       .map((catName) => {
@@ -1253,7 +1347,11 @@
       })
       .toSorted((a, b) => b.total - a.total);
 
-    if (state.filterCategory !== 'all' && !entries.some((e) => e.name === state.filterCategory)) {
+    if (
+      state.filterCategory !== 'all' &&
+      !state.filterCategory.includes(' > ') &&
+      !entries.some((e) => e.name === state.filterCategory)
+    ) {
       state.filterCategory = 'all';
     }
 
@@ -1280,16 +1378,21 @@
       return btn;
     };
 
-    const chips = [
-      buildChip('all', 'ทุกหมวด', state.filterCategory === 'all'),
-      ...entries.map((e) =>
+    const chips = [buildChip('all', 'ทุกหมวด', state.filterCategory === 'all')];
+    if (state.filterCategory.includes(' > ')) {
+      const parsed = parseCategoryPath(state.filterCategory);
+      const mMeta = getCategoryMeta('expense', parsed.main);
+      chips.push(buildChip(state.filterCategory, `${mMeta.icon} ${parsed.main} · ${parsed.sub} ✕`, true));
+    }
+    for (const e of entries) {
+      chips.push(
         buildChip(
           e.name,
           `${e.meta.icon} ${e.name} ฿${compactFormatter.format(e.total)}`,
           state.filterCategory === e.name,
         )
-      ),
-    ];
+      );
+    }
 
     els.categoryFilterRow.replaceChildren(...chips);
   }
@@ -1306,7 +1409,7 @@
     const filtered =
       state.filterCategory === 'all'
         ? baseFiltered
-        : baseFiltered.filter((tx) => tx.type !== 'transfer' && (tx.category || 'อื่นๆ') === state.filterCategory);
+        : baseFiltered.filter((tx) => tx.type !== 'transfer' && matchesCategoryFilter(tx.category, state.filterCategory));
 
     if (filtered.length === 0) {
       els.txList.replaceChildren();
@@ -1387,9 +1490,10 @@
 
         const catTitle = document.createElement('p');
         catTitle.className = 'text-sm font-semibold text-main truncate';
+        const parsedCat = parseCategoryPath(tx.category);
         catTitle.textContent = isTransfer
           ? `โอน: ${accName} → ${tx.to_account || ''}`
-          : (tx.category || meta.label);
+          : (parsedCat.sub ? `${parsedCat.main} · ${parsedCat.sub}` : (parsedCat.main || meta.label));
 
         const subLine = document.createElement('p');
         subLine.className = 'text-xs text-muted truncate mt-0.5';
@@ -1458,21 +1562,40 @@
 
       const byCategory =
         typeof Object.groupBy === 'function'
-          ? Object.groupBy(filtered, (tx) => tx.category || 'อื่นๆ')
-          : groupByDateFallback(filtered, (tx) => tx.category || 'อื่นๆ');
+          ? Object.groupBy(filtered, (tx) => parseCategoryPath(tx.category).main)
+          : groupByDateFallback(filtered, (tx) => parseCategoryPath(tx.category).main);
 
       let grandTotal = 0;
       const entries = Object.keys(byCategory)
         .map((catName) => {
           const list = byCategory[catName] ?? [];
           let sum = 0;
-          for (const item of list) sum += Number(item.amount) || 0;
+          const subMap = new Map();
+          for (const item of list) {
+            const amt = Number(item.amount) || 0;
+            sum += amt;
+            const parsed = parseCategoryPath(item.category);
+            const subKey = parsed.sub || '(ไม่ระบุหมวดย่อย)';
+            const prev = subMap.get(subKey) || { name: subKey, hasSub: Boolean(parsed.sub), amount: 0, count: 0 };
+            prev.amount += amt;
+            prev.count += 1;
+            subMap.set(subKey, prev);
+          }
           sum = Math.round(sum * 100) / 100;
           grandTotal += sum;
+          const subs = Array.from(subMap.values())
+            .map((s) => ({
+              ...s,
+              amount: Math.round(s.amount * 100) / 100,
+              pctOfMain: sum > 0 ? (s.amount / sum) * 100 : 0,
+            }))
+            .toSorted((a, b) => b.amount - a.amount);
+
           return {
             name: catName,
             amount: sum,
             count: list.length,
+            subs,
             meta: getCategoryMeta(type, catName),
           };
         })
@@ -1566,9 +1689,14 @@
 
       const catBudgets = state.settings.budgets?.categories || {};
       const cards = entries.map((entry) => {
+        const isExpanded = state.expandedDashCategory === entry.name;
+        const wrap = document.createElement('div');
+        wrap.className = 'rounded-2xl border surface-card shadow-xs overflow-hidden';
+
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'w-full rounded-2xl border surface-card p-3.5 text-left shadow-xs';
+        btn.setAttribute('aria-expanded', String(isExpanded));
+        btn.className = 'w-full p-3.5 text-left';
 
         const topRow = document.createElement('div');
         topRow.className = 'flex items-center justify-between gap-3';
@@ -1586,14 +1714,15 @@
 
         const nameEl = document.createElement('p');
         nameEl.className = 'text-sm font-semibold text-main truncate';
-        nameEl.textContent = entry.name;
+        nameEl.textContent = `${entry.name} ${isExpanded ? '▾' : '▸'}`;
 
         const catBudgetLimit = !isIncome ? (Number(catBudgets[entry.name]) || 0) : 0;
         const countEl = document.createElement('p');
         countEl.className = 'text-[11px] text-muted tabular-nums';
+        const subHint = entry.subs.length > 1 || entry.subs[0]?.hasSub ? `${entry.subs.length} หมวดย่อย · ` : '';
         countEl.textContent = catBudgetLimit > 0
-          ? `${entry.count} รายการ · งบ ${formatBaht(catBudgetLimit, { compact: true })}`
-          : `${entry.count} รายการ`;
+          ? `${subHint}${entry.count} รายการ · งบ ${formatBaht(catBudgetLimit, { compact: true })}`
+          : `${subHint}${entry.count} รายการ`;
 
         nameWrap.append(nameEl, countEl);
         left.append(iconBox, nameWrap);
@@ -1624,13 +1753,65 @@
         btn.append(topRow, trackBar);
 
         btn.addEventListener('click', () => {
-          state.filterType = type;
-          state.filterCategory = entry.name;
-          setActiveTab('history');
-          renderApp();
+          state.expandedDashCategory = isExpanded ? null : entry.name;
+          renderDashboard(monthItems);
         });
 
-        return btn;
+        wrap.appendChild(btn);
+
+        if (isExpanded) {
+          const subPanel = document.createElement('div');
+          subPanel.className = 'border-t border-theme surface-subtle px-3.5 py-2.5 space-y-2';
+
+          for (const sub of entry.subs) {
+            const subBtn = document.createElement('button');
+            subBtn.type = 'button';
+            subBtn.className = 'w-full rounded-xl surface-card border px-3 py-2 text-left space-y-1';
+
+            const sRow = document.createElement('div');
+            sRow.className = 'flex items-center justify-between gap-2 text-xs';
+            const sLeft = document.createElement('span');
+            sLeft.className = 'font-semibold text-main truncate';
+            sLeft.textContent = `${sub.name} (${sub.count})`;
+            const sRight = document.createElement('span');
+            sRight.className = 'font-bold tabular-nums text-main shrink-0';
+            sRight.textContent = `${formatBaht(sub.amount)} · ${sub.pctOfMain.toFixed(0)}%`;
+            sRow.append(sLeft, sRight);
+
+            const sTrack = document.createElement('div');
+            sTrack.className = 'h-1 w-full overflow-hidden rounded-full surface-subtle';
+            const sFill = document.createElement('div');
+            sFill.className = 'h-full rounded-full';
+            sFill.style.width = `${Math.max(sub.pctOfMain, 3)}%`;
+            sFill.style.backgroundColor = entry.meta.color || '#64748b';
+            sTrack.appendChild(sFill);
+
+            subBtn.append(sRow, sTrack);
+            subBtn.addEventListener('click', () => {
+              state.filterType = type;
+              state.filterCategory = sub.hasSub ? formatCategoryPath(entry.name, sub.name) : entry.name;
+              setActiveTab('history');
+              renderApp();
+            });
+            subPanel.appendChild(subBtn);
+          }
+
+          const allBtn = document.createElement('button');
+          allBtn.type = 'button';
+          allBtn.className = 'w-full rounded-xl py-1.5 text-center text-xs font-semibold text-[var(--accent)]';
+          allBtn.textContent = `ดูรายการทั้งหมดในหมวด "${entry.name}" →`;
+          allBtn.addEventListener('click', () => {
+            state.filterType = type;
+            state.filterCategory = entry.name;
+            setActiveTab('history');
+            renderApp();
+          });
+          subPanel.appendChild(allBtn);
+
+          wrap.appendChild(subPanel);
+        }
+
+        return wrap;
       });
       els.dashCategoryList.replaceChildren(...cards);
     }
@@ -1824,7 +2005,8 @@
       if (tx.type !== 'expense') continue;
       const amt = Number(tx.amount) || 0;
       monthExpense += amt;
-      catSpentMap.set(tx.category, (catSpentMap.get(tx.category) || 0) + amt);
+      const mainCat = parseCategoryPath(tx.category).main;
+      catSpentMap.set(mainCat, (catSpentMap.get(mainCat) || 0) + amt);
     }
 
     if (overallLimit > 0) {
@@ -2005,6 +2187,44 @@
       els.customCatList.replaceChildren(...nodes);
     }
 
+    // Custom subcategories list
+    const allSubItems = [];
+    for (const t of ['expense', 'income']) {
+      const map = state.settings.customSubcategories?.[t] || {};
+      for (const parent of Object.keys(map)) {
+        for (const subName of map[parent] || []) {
+          allSubItems.push({ type: t, parent, subName });
+        }
+      }
+    }
+    if (allSubItems.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'text-xs text-muted py-1';
+      empty.textContent = 'ยังไม่มีหมวดย่อยที่เพิ่มเอง';
+      els.customSubcatList.replaceChildren(empty);
+    } else {
+      const subNodes = allSubItems.map((item) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 rounded-2xl surface-subtle border px-3 py-2';
+        const left = document.createElement('span');
+        left.className = 'text-xs font-semibold text-main truncate';
+        left.textContent = `${item.parent} > ${item.subName}`;
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'text-xs font-semibold text-rose-500 px-2 py-1';
+        del.textContent = 'ลบ';
+        del.addEventListener('click', () => {
+          state.settings.customSubcategories[item.type][item.parent] =
+            state.settings.customSubcategories[item.type][item.parent].filter((s) => s !== item.subName);
+          persistSettings();
+          showToast(`ลบหมวดย่อย "${item.subName}" แล้ว`);
+        });
+        row.append(left, del);
+        return row;
+      });
+      els.customSubcatList.replaceChildren(...subNodes);
+    }
+
     els.manageConnSummary.textContent = isConfigured()
       ? 'เชื่อมต่อแล้ว (แตะตั้งค่าเพื่อเปลี่ยน URL หรือ PIN)'
       : 'ยังไม่ได้กรอก PIN / เชื่อมต่อ';
@@ -2097,15 +2317,57 @@
     applyTemplateToForm(rec);
   }
 
+  function renderSubcategoryChips(type, mainCategory, selectedSub = '') {
+    const subs = getSubcategoriesFor(type, mainCategory);
+    const list = selectedSub && !subs.includes(selectedSub) ? [...subs, selectedSub] : subs;
+
+    if (list.length === 0) {
+      state.selectedSubcategory = '';
+      els.txSubcategoryWrap.hidden = true;
+      els.txSubcategoryChips.replaceChildren();
+      return;
+    }
+
+    state.selectedSubcategory = selectedSub || '';
+    els.txSubcategoryWrap.hidden = false;
+
+    const buildChip = (subVal, labelText) => {
+      const active = state.selectedSubcategory === subVal;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(active));
+      btn.className = active
+        ? 'rounded-xl btn-accent px-3 py-1.5 text-xs font-semibold min-h-[34px]'
+        : 'rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[34px]';
+      btn.textContent = labelText;
+      btn.addEventListener('click', () => {
+        const nextSub = state.selectedSubcategory === subVal ? '' : subVal;
+        renderSubcategoryChips(type, mainCategory, nextSub);
+      });
+      return btn;
+    };
+
+    const chips = [
+      buildChip('', 'ไม่ระบุ'),
+      ...list.map((subName) => buildChip(subName, subName)),
+    ];
+    els.txSubcategoryChips.replaceChildren(...chips);
+  }
+
   function renderCategoryGrid(type, selectedCategory = '') {
+    const parsed = parseCategoryPath(selectedCategory);
+    const selectedMain = selectedCategory ? parsed.main : '';
+    const selectedSub = selectedCategory ? parsed.sub : '';
+
     const list = getCategoriesForType(type);
-    const defaultCat = selectedCategory && list.some((c) => c.id === selectedCategory)
-      ? selectedCategory
+    const defaultCat = selectedMain && list.some((c) => c.id === selectedMain)
+      ? selectedMain
       : list[0]?.id || 'อื่นๆ';
 
-    const items = list.some((c) => c.id === selectedCategory) || !selectedCategory
+    const activeMain = selectedMain || defaultCat;
+    const items = list.some((c) => c.id === activeMain)
       ? list
-      : [...list, { id: selectedCategory, label: selectedCategory, icon: '🏷️', bg: 'bg-slate-500/15 text-slate-500' }];
+      : [...list, { id: activeMain, label: activeMain, icon: '🏷️', bg: 'bg-slate-500/15 text-slate-500' }];
 
     const nodes = items.map((cat, idx) => {
       const wrap = document.createElement('div');
@@ -2118,8 +2380,11 @@
       input.value = cat.id;
       input.dataset.type = type;
       input.className = 'visually-hidden radio-card-input cat-radio';
-      input.checked = (selectedCategory || defaultCat) === cat.id;
-      input.addEventListener('change', () => clearFieldError(null, els.txCategoryError));
+      input.checked = activeMain === cat.id;
+      input.addEventListener('change', () => {
+        clearFieldError(null, els.txCategoryError);
+        renderSubcategoryChips(type, cat.id, '');
+      });
 
       const label = document.createElement('label');
       label.htmlFor = inputId;
@@ -2140,6 +2405,7 @@
     });
 
     els.categoryGrid.replaceChildren(...nodes);
+    renderSubcategoryChips(type, activeMain, selectedSub);
   }
 
   function clearFieldError(inputEl, errorEl) {
@@ -2315,7 +2581,10 @@
 
     try {
       const amount = Math.round(parseAmountInput(formData.get('amount')) * 100) / 100;
-      const category = type === 'transfer' ? 'โอนย้าย' : String(formData.get('category') || '').trim();
+      const mainCategory = String(formData.get('category') || '').trim();
+      const category = type === 'transfer'
+        ? 'โอนย้าย'
+        : formatCategoryPath(mainCategory, state.selectedSubcategory);
       const date = String(formData.get('date') || '').trim();
       const note = String(formData.get('note') || '').trim();
       const nowIso = new Date().toISOString();
@@ -2536,6 +2805,41 @@
     showToast(`เพิ่มหมวด "${name}" แล้ว`);
   }
 
+  function populateCustomSubcatParents(type) {
+    const cats = getCategoriesForType(type);
+    els.customSubcatParent.replaceChildren(
+      ...cats.map((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `${c.icon} ${c.id}`;
+        return opt;
+      }),
+    );
+  }
+
+  async function handleCustomSubcatSubmit(e) {
+    e.preventDefault();
+    const type = els.customSubcatType.value === 'income' ? 'income' : 'expense';
+    const parent = els.customSubcatParent.value;
+    const subName = els.customSubcatName.value.trim();
+    if (!parent || !subName) return;
+
+    const existing = getSubcategoriesFor(type, parent);
+    if (existing.includes(subName)) {
+      showToast('มีหมวดย่อยนี้อยู่แล้ว');
+      return;
+    }
+
+    if (!state.settings.customSubcategories[type][parent]) {
+      state.settings.customSubcategories[type][parent] = [];
+    }
+    state.settings.customSubcategories[type][parent].push(subName);
+    els.customSubcatName.value = '';
+    await closeDialog(els.customSubcatDialog);
+    persistSettings();
+    showToast(`เพิ่มหมวดย่อย "${subName}" แล้ว`);
+  }
+
   // ==================== Confirm Delete Flow ====================
   function openConfirmDelete(id) {
     const tx = state.transactions.find((item) => item.id === id);
@@ -2721,6 +3025,7 @@
     setupDialog(els.budgetDialog);
     setupDialog(els.recurringDialog);
     setupDialog(els.customCatDialog);
+    setupDialog(els.customSubcatDialog);
     setupDialog(els.settingsDialog);
     setupDialog(els.confirmDialog);
 
@@ -2857,6 +3162,13 @@
 
     els.addCustomCatBtn.addEventListener('click', () => openDialog(els.customCatDialog));
     els.customCatForm.addEventListener('submit', handleCustomCatSubmit);
+
+    els.addCustomSubcatBtn.addEventListener('click', () => {
+      populateCustomSubcatParents(els.customSubcatType.value);
+      openDialog(els.customSubcatDialog);
+    });
+    els.customSubcatType.addEventListener('change', () => populateCustomSubcatParents(els.customSubcatType.value));
+    els.customSubcatForm.addEventListener('submit', handleCustomSubcatSubmit);
 
     // FAB & Transaction Bottom Sheet
     els.fabAddBtn.addEventListener('click', () => openAddTransaction('expense'));
