@@ -1972,7 +1972,7 @@
       nameEl.className = 'text-sm font-semibold text-main truncate';
       nameEl.textContent = w.name;
       const subEl = document.createElement('p');
-      subEl.className = 'text-[11px] text-muted';
+      subEl.className = 'text-[11px] text-muted truncate';
       subEl.textContent = 'แตะเพื่อดูรายการในกระเป๋านี้';
       text.append(nameEl, subEl);
       mainBtn.append(icon, text);
@@ -2372,6 +2372,7 @@
 
     const nodes = items.map((cat, idx) => {
       const wrap = document.createElement('div');
+      wrap.className = 'min-w-0';
       const inputId = `cat-${type}-${idx}`;
 
       const input = document.createElement('input');
@@ -2389,7 +2390,7 @@
 
       const label = document.createElement('label');
       label.htmlFor = inputId;
-      label.className = 'radio-card-label cat-card flex min-h-[64px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 text-center';
+      label.className = 'radio-card-label cat-card flex min-h-[64px] w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 text-center';
 
       const iconSpan = document.createElement('span');
       iconSpan.className = 'text-xl leading-none';
@@ -2397,7 +2398,7 @@
       iconSpan.textContent = cat.icon;
 
       const textSpan = document.createElement('span');
-      textSpan.className = 'text-[11px] font-semibold text-main leading-tight line-clamp-1';
+      textSpan.className = 'w-full truncate text-[11px] font-semibold text-main leading-tight';
       textSpan.textContent = cat.label || cat.id;
 
       label.append(iconSpan, textSpan);

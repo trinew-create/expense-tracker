@@ -62,13 +62,23 @@ html {
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
   scroll-behavior: smooth;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
   font-family: var(--font-sans);
   min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: clip;
+  margin: 0;
   background-color: var(--bg-outer);
   color: var(--text-main);
+}
+
+fieldset {
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* Mobile-First Shell (max 480px on desktop) */
@@ -77,6 +87,8 @@ body {
   max-width: 480px;
   min-height: 100dvh;
   margin-inline: auto;
+  overflow-x: clip;
+  box-sizing: border-box;
   background-color: var(--bg-shell);
   padding-top: var(--safe-top);
   padding-bottom: calc(8.5rem + var(--safe-bottom));
@@ -185,6 +197,9 @@ button:active:not(:disabled) {
 .chip-scroller {
   display: flex;
   gap: 0.5rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
@@ -213,6 +228,8 @@ textarea {
   font: inherit;
   font-size: max(1rem, 1em);
   min-height: 48px;
+  max-width: 100%;
+  min-width: 0;
   box-sizing: border-box;
 }
 
@@ -340,7 +357,7 @@ dialog.bottom-sheet {
   margin: auto auto 0 auto;
   padding: 0;
   width: 100%;
-  max-width: 480px;
+  max-width: min(480px, 100vw);
   max-height: 92dvh;
   border: 0;
   border-radius: 1.5rem 1.5rem 0 0;
@@ -348,7 +365,9 @@ dialog.bottom-sheet {
   color: var(--text-main);
   box-shadow: 0 -16px 40px -10px rgb(2 6 23 / 0.32);
   opacity: 0;
+  overflow-x: hidden;
   overflow-y: auto;
+  box-sizing: border-box;
   transition-property: opacity, transform, display, overlay;
   transition-duration: 0.28s;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -364,8 +383,8 @@ dialog.bottom-sheet {
 dialog.center-modal {
   margin: auto;
   padding: 0;
-  width: calc(100% - 2rem);
-  max-width: 420px;
+  width: calc(100% - 1.5rem);
+  max-width: min(420px, calc(100vw - 1.5rem));
   max-height: 90dvh;
   border: 1px solid var(--border-main);
   border-radius: 1.25rem;
@@ -373,7 +392,9 @@ dialog.center-modal {
   color: var(--text-main);
   box-shadow: 0 25px 50px -12px rgb(2 6 23 / 0.42);
   opacity: 0;
+  overflow-x: hidden;
   overflow-y: auto;
+  box-sizing: border-box;
   transition-property: opacity, transform, display, overlay;
   transition-duration: 0.22s;
   transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
@@ -554,7 +575,7 @@ dialog.center-modal {
 }
 
 .toast-pill {
-  max-width: 440px;
+  max-width: min(440px, calc(100vw - 2rem));
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 

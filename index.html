@@ -62,7 +62,7 @@
       </div>
     </header>
 
-    <main class="px-4 pt-3 space-y-4">
+    <main class="px-3.5 sm:px-4 pt-3 space-y-4 overflow-x-clip">
       <!-- Unconfigured Notice Banner -->
       <section id="setupBanner" hidden class="rounded-2xl border border-amber-300/60 bg-amber-500/10 p-3.5 text-main shadow-xs">
         <div class="flex items-start justify-between gap-3">
@@ -81,11 +81,11 @@
       </section>
 
       <!-- Month / Year Picker Bar -->
-      <section id="monthPickerBar" aria-label="เลือกเดือนและปี" class="flex items-center justify-between gap-2 rounded-2xl surface-card p-1.5 border shadow-xs">
+      <section id="monthPickerBar" aria-label="เลือกเดือนและปี" class="flex items-center justify-between gap-1.5 rounded-2xl surface-card p-1.5 border shadow-xs">
         <button
           id="prevMonthBtn"
           type="button"
-          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted hover:opacity-80"
+          class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted hover:opacity-80"
           aria-label="เดือนก่อนหน้า"
         >
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -93,24 +93,24 @@
           </svg>
         </button>
 
-        <div class="flex items-center justify-center gap-1.5 flex-1 min-w-0">
+        <div class="flex items-center justify-center gap-1 flex-1 min-w-0">
           <label for="monthSelect" class="visually-hidden">เลือกเดือน</label>
           <select
             id="monthSelect"
-            class="appearance-none bg-transparent font-semibold text-main text-center rounded-lg px-2 py-1.5 cursor-pointer min-h-[44px]"
+            class="min-w-0 max-w-full truncate appearance-none bg-transparent font-semibold text-sm text-main text-center rounded-lg px-1.5 py-1.5 cursor-pointer min-h-[40px]"
           ></select>
 
           <label for="yearSelect" class="visually-hidden">เลือกปี</label>
           <select
             id="yearSelect"
-            class="appearance-none bg-transparent font-semibold text-main text-center rounded-lg px-2 py-1.5 cursor-pointer min-h-[44px]"
+            class="shrink-0 appearance-none bg-transparent font-semibold text-sm text-main text-center rounded-lg px-1.5 py-1.5 cursor-pointer min-h-[40px]"
           ></select>
 
           <button
             id="todayMonthBtn"
             type="button"
             hidden
-            class="ml-1 rounded-lg surface-subtle border px-2.5 py-1 text-xs font-semibold text-main min-h-[36px]"
+            class="shrink-0 whitespace-nowrap rounded-lg surface-subtle border px-2 py-1 text-[11px] font-semibold text-main min-h-[34px]"
           >
             เดือนนี้
           </button>
@@ -119,7 +119,7 @@
         <button
           id="nextMonthBtn"
           type="button"
-          class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted hover:opacity-80"
+          class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted hover:opacity-80"
           aria-label="เดือนถัดไป"
         >
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -140,11 +140,11 @@
 
             <div class="relative">
               <div class="flex items-center justify-between gap-2">
-                <p class="text-xs font-medium text-slate-300">ยอดคงเหลือสุทธิ (รวมยอดยกมา)</p>
-                <span id="summaryCount" class="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-slate-200 tabular-nums">0 รายการ</span>
+                <p class="text-xs font-medium text-slate-300 min-w-0 truncate">ยอดคงเหลือสุทธิ (รวมยอดยกมา)</p>
+                <span id="summaryCount" class="shrink-0 whitespace-nowrap rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-slate-200 tabular-nums">0 รายการ</span>
               </div>
 
-              <p id="netBalance" class="mt-1 text-3xl font-bold tracking-tight tabular-nums">฿0.00</p>
+              <p id="netBalance" class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight tabular-nums truncate">฿0.00</p>
 
               <!-- Carried-over Balance -->
               <div id="carryOverBar" class="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-white/10 px-3 py-2 text-xs">
@@ -156,21 +156,21 @@
               </div>
 
               <!-- Income & Expense Breakdown -->
-              <div class="mt-3 grid grid-cols-2 gap-3">
-                <div class="rounded-2xl bg-white/10 p-3 backdrop-blur-xs">
+              <div class="mt-3 grid grid-cols-2 gap-2.5">
+                <div class="min-w-0 rounded-2xl bg-white/10 p-3 backdrop-blur-xs">
                   <div class="flex items-center gap-1.5 text-xs font-medium text-emerald-300">
-                    <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20" aria-hidden="true">↓</span>
-                    <span>รายรับเดือนนี้</span>
+                    <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20" aria-hidden="true">↓</span>
+                    <span class="truncate">รายรับเดือนนี้</span>
                   </div>
-                  <p id="totalIncome" class="mt-1 text-lg font-bold text-emerald-400 tabular-nums truncate">฿0.00</p>
+                  <p id="totalIncome" class="mt-1 text-base sm:text-lg font-bold text-emerald-400 tabular-nums truncate">฿0.00</p>
                 </div>
 
-                <div class="rounded-2xl bg-white/10 p-3 backdrop-blur-xs">
+                <div class="min-w-0 rounded-2xl bg-white/10 p-3 backdrop-blur-xs">
                   <div class="flex items-center gap-1.5 text-xs font-medium text-rose-300">
-                    <span class="inline-flex h-5 w-5 items-center justify-center rounded-full bg-rose-500/20" aria-hidden="true">↑</span>
-                    <span>รายจ่ายเดือนนี้</span>
+                    <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-500/20" aria-hidden="true">↑</span>
+                    <span class="truncate">รายจ่ายเดือนนี้</span>
                   </div>
-                  <p id="totalExpense" class="mt-1 text-lg font-bold text-rose-400 tabular-nums truncate">฿0.00</p>
+                  <p id="totalExpense" class="mt-1 text-base sm:text-lg font-bold text-rose-400 tabular-nums truncate">฿0.00</p>
                 </div>
               </div>
 
@@ -289,11 +289,11 @@
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
-              <div class="rounded-2xl surface-subtle border p-3">
+              <div class="min-w-0 rounded-2xl surface-subtle border p-3">
                 <p class="text-[11px] font-medium text-muted">เฉลี่ยต่อวัน</p>
                 <p id="dashDailyAvg" class="mt-0.5 text-sm font-bold text-main tabular-nums truncate">฿0.00</p>
               </div>
-              <div class="rounded-2xl surface-subtle border p-3">
+              <div class="min-w-0 rounded-2xl surface-subtle border p-3">
                 <p class="text-[11px] font-medium text-muted">หมวดอันดับ 1</p>
                 <p id="dashTopCategory" class="mt-0.5 text-sm font-bold text-main truncate">-</p>
               </div>
@@ -317,11 +317,11 @@
           <!-- 6-Month Comparison Chart -->
           <section id="dashTrendCard" aria-label="เปรียบเทียบรายรับรายจ่าย 6 เดือนย้อนหลัง" class="rounded-3xl border surface-card p-4 shadow-xs space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <h2 class="text-sm font-bold text-main">แนวโน้ม 6 เดือนล่าสุด</h2>
-                <p class="text-[11px] text-muted">เทียบรายรับ (เขียว) กับ รายจ่าย (แดง)</p>
+                <p class="text-[11px] text-muted truncate">เทียบรายรับ (เขียว) กับ รายจ่าย (แดง)</p>
               </div>
-              <span id="dashMomBadge" class="rounded-full surface-subtle border px-2.5 py-1 text-[11px] font-semibold text-main tabular-nums">-</span>
+              <span id="dashMomBadge" class="shrink-0 whitespace-nowrap rounded-full surface-subtle border px-2.5 py-1 text-[11px] font-semibold text-main tabular-nums">-</span>
             </div>
             <svg id="dashTrendSvg" viewBox="0 0 360 155" class="w-full h-auto" role="img" aria-label="กราฟแท่งเปรียบเทียบรายรับและรายจ่าย 6 เดือนย้อนหลัง"></svg>
           </section>
@@ -329,20 +329,20 @@
           <!-- Annual Summary Card -->
           <section id="dashAnnualCard" aria-label="สรุปรายปี" class="rounded-3xl border surface-card p-4 shadow-xs space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <h2 id="dashAnnualTitle" class="text-sm font-bold text-main">สรุปรายปี</h2>
-              <span id="dashAnnualRate" class="rounded-full surface-subtle border px-2.5 py-1 text-[11px] font-semibold text-main tabular-nums">ออม 0%</span>
+              <h2 id="dashAnnualTitle" class="text-sm font-bold text-main min-w-0 truncate">สรุปรายปี</h2>
+              <span id="dashAnnualRate" class="shrink-0 whitespace-nowrap rounded-full surface-subtle border px-2.5 py-1 text-[11px] font-semibold text-main tabular-nums">ออม 0%</span>
             </div>
             <div class="grid grid-cols-3 gap-2">
-              <div class="rounded-2xl surface-subtle border p-2.5">
-                <p class="text-[11px] text-muted">รายรับทั้งปี</p>
+              <div class="min-w-0 rounded-2xl surface-subtle border p-2.5">
+                <p class="text-[11px] text-muted truncate">รายรับทั้งปี</p>
                 <p id="dashAnnualIncome" class="mt-0.5 text-xs font-bold text-emerald-500 tabular-nums truncate">฿0</p>
               </div>
-              <div class="rounded-2xl surface-subtle border p-2.5">
-                <p class="text-[11px] text-muted">รายจ่ายทั้งปี</p>
+              <div class="min-w-0 rounded-2xl surface-subtle border p-2.5">
+                <p class="text-[11px] text-muted truncate">รายจ่ายทั้งปี</p>
                 <p id="dashAnnualExpense" class="mt-0.5 text-xs font-bold text-rose-500 tabular-nums truncate">฿0</p>
               </div>
-              <div class="rounded-2xl surface-subtle border p-2.5">
-                <p class="text-[11px] text-muted">เงินออมสุทธิ</p>
+              <div class="min-w-0 rounded-2xl surface-subtle border p-2.5">
+                <p class="text-[11px] text-muted truncate">เงินออมสุทธิ</p>
                 <p id="dashAnnualNet" class="mt-0.5 text-xs font-bold text-main tabular-nums truncate">฿0</p>
               </div>
             </div>
@@ -357,14 +357,14 @@
         <div class="space-y-4">
           <!-- Total Assets Card -->
           <section aria-label="กระเป๋าเงินและบัญชี" class="rounded-3xl border surface-card p-4 shadow-xs space-y-3.5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
                 <p class="text-xs font-medium text-muted">ยอดรวมทุกกระเป๋าเงิน</p>
-                <p id="walletTotalAssets" class="text-2xl font-bold text-main tabular-nums">฿0.00</p>
+                <p id="walletTotalAssets" class="text-xl sm:text-2xl font-bold text-main tabular-nums truncate">฿0.00</p>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button id="quickTransferBtn" type="button" class="rounded-xl border surface-subtle px-3 py-2 text-xs font-semibold text-main min-h-[40px]">⇄ โอนเงิน</button>
-                <button id="addWalletBtn" type="button" class="rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่มกระเป๋า</button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="quickTransferBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl border surface-subtle px-2.5 py-2 text-xs font-semibold text-main min-h-[40px]">⇄ โอนเงิน</button>
+                <button id="addWalletBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-2.5 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่มกระเป๋า</button>
               </div>
             </div>
 
@@ -374,11 +374,11 @@
           <!-- Monthly Budgets Section -->
           <section aria-label="คุมงบประมาณรายเดือน" class="rounded-3xl border surface-card p-4 shadow-xs space-y-3.5">
             <div class="flex items-center justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <h2 class="text-sm font-bold text-main">คุมงบประมาณรายเดือน</h2>
-                <p id="budgetMonthSubtitle" class="text-xs text-muted">ตั้งเป้ารายจ่ายและเตือนอัตโนมัติ</p>
+                <p id="budgetMonthSubtitle" class="text-xs text-muted truncate">ตั้งเป้ารายจ่ายและเตือนอัตโนมัติ</p>
               </div>
-              <button id="editBudgetsBtn" type="button" class="rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">ตั้งค่างบ</button>
+              <button id="editBudgetsBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">ตั้งค่างบ</button>
             </div>
 
             <!-- Overall Budget Progress -->
@@ -437,11 +437,11 @@
           <!-- Recurring Templates -->
           <section aria-label="รายการประจำรายเดือน" class="rounded-3xl border surface-card p-4 shadow-xs space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <h2 class="text-sm font-bold text-main">รายการประจำรายเดือน</h2>
-                <p class="text-xs text-muted">แจ้งเตือนตามวันที่และใช้เป็น Template จดไว</p>
+                <p class="text-xs text-muted truncate">แจ้งเตือนตามวันที่และใช้เป็น Template จดไว</p>
               </div>
-              <button id="addRecurringBtn" type="button" class="rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่ม</button>
+              <button id="addRecurringBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่ม</button>
             </div>
             <div id="recurringManageList" class="space-y-2"></div>
           </section>
@@ -449,11 +449,11 @@
           <!-- Custom Categories -->
           <section aria-label="หมวดหมู่ที่เพิ่มเอง" class="rounded-3xl border surface-card p-4 shadow-xs space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <h2 class="text-sm font-bold text-main">หมวดหมู่ที่เพิ่มเอง</h2>
-                <p class="text-xs text-muted">เพิ่มหมวดหลักเฉพาะตัวนอกเหนือจากหมวดมาตรฐาน</p>
+                <p class="text-xs text-muted truncate">เพิ่มหมวดหลักเฉพาะตัวนอกเหนือจากหมวดมาตรฐาน</p>
               </div>
-              <button id="addCustomCatBtn" type="button" class="rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่มหมวด</button>
+              <button id="addCustomCatBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่มหมวด</button>
             </div>
             <div id="customCatList" class="space-y-2"></div>
           </section>
@@ -461,11 +461,11 @@
           <!-- Custom Subcategories -->
           <section aria-label="หมวดย่อยที่เพิ่มเอง" class="rounded-3xl border surface-card p-4 shadow-xs space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <h2 class="text-sm font-bold text-main">หมวดย่อยที่เพิ่มเอง</h2>
-                <p class="text-xs text-muted">เพิ่มหมวดย่อยภายใต้หมวดหลักที่ต้องการ</p>
+                <p class="text-xs text-muted truncate">เพิ่มหมวดย่อยภายใต้หมวดหลักที่ต้องการ</p>
               </div>
-              <button id="addCustomSubcatBtn" type="button" class="rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่มหมวดย่อย</button>
+              <button id="addCustomSubcatBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่มหมวดย่อย</button>
             </div>
             <div id="customSubcatList" class="space-y-2"></div>
           </section>
@@ -534,7 +534,7 @@
        Bottom Sheet Dialog: Add / Edit Transaction
        ========================================================= -->
   <dialog id="txDialog" class="bottom-sheet" closedby="any" aria-labelledby="txDialogTitle">
-    <div class="sheet-body px-5 pt-3">
+    <div class="sheet-body px-4 sm:px-5 pt-3">
       <div class="mx-auto mb-3 h-1.5 w-11 rounded-full bg-slate-300/60" aria-hidden="true"></div>
 
       <div class="flex items-center justify-between gap-2 pb-3 border-b border-theme">
@@ -638,16 +638,16 @@
         </div>
 
         <!-- Category Icon Grid & Subcategory Chips -->
-        <fieldset id="txCategoryFieldset">
+        <fieldset id="txCategoryFieldset" class="min-w-0 w-full">
           <legend class="block text-sm font-semibold text-main mb-2">
             หมวดหมู่ <span class="text-rose-500" aria-hidden="true">*</span>
           </legend>
-          <div class="max-h-[200px] overflow-y-auto p-1 -m-1 overscroll-contain">
-            <div id="categoryGrid" class="grid grid-cols-4 gap-2"></div>
+          <div class="max-h-[196px] overflow-y-auto overflow-x-hidden p-0.5 overscroll-contain">
+            <div id="categoryGrid" class="grid grid-cols-4 gap-1.5 sm:gap-2"></div>
           </div>
-          <div id="txSubcategoryWrap" class="mt-2.5" hidden>
+          <div id="txSubcategoryWrap" class="mt-2.5 min-w-0" hidden>
             <p class="text-xs font-semibold text-muted mb-1">หมวดย่อย <span class="font-normal">(ไม่บังคับ)</span></p>
-            <div id="txSubcategoryChips" class="chip-scroller" role="group" aria-label="เลือกหมวดย่อย"></div>
+            <div id="txSubcategoryChips" class="flex flex-wrap gap-1.5" role="group" aria-label="เลือกหมวดย่อย"></div>
           </div>
           <p id="txCategoryError" class="mt-1 text-xs font-medium text-rose-500" role="alert" hidden></p>
         </fieldset>
@@ -670,7 +670,7 @@
               type="date"
               required
               aria-describedby="txDateError"
-              class="w-full rounded-2xl border input-theme px-4 py-2.5"
+              class="w-full min-w-0 max-w-full rounded-2xl border input-theme px-4 py-2.5"
             >
             <p id="txDateError" class="mt-1 text-xs font-medium text-rose-500" role="alert" hidden></p>
           </div>
@@ -725,11 +725,11 @@
       <form id="walletForm" class="mt-4 space-y-3.5">
         <input type="hidden" id="walletEditId" value="">
         <div class="grid grid-cols-4 gap-2">
-          <div>
+          <div class="min-w-0">
             <label for="walletIcon" class="block text-xs font-semibold text-muted mb-1">ไอคอน</label>
             <input id="walletIcon" type="text" maxlength="4" value="💳" required class="w-full rounded-xl border input-theme text-center text-lg">
           </div>
-          <div class="col-span-3">
+          <div class="col-span-3 min-w-0">
             <label for="walletName" class="block text-xs font-semibold text-muted mb-1">ชื่อกระเป๋าเงิน</label>
             <input id="walletName" type="text" maxlength="30" required placeholder="เช่น กสิกร, วอลเล็ต" class="w-full rounded-xl border input-theme px-3 text-sm">
           </div>
@@ -781,24 +781,24 @@
       <form id="recurringForm" class="mt-4 space-y-3">
         <input type="hidden" id="recEditId" value="">
         <div class="grid grid-cols-2 gap-2">
-          <div>
+          <div class="min-w-0">
             <label for="recType" class="block text-xs font-semibold text-muted mb-1">ประเภท</label>
             <select id="recType" class="w-full rounded-xl border input-theme px-3 text-sm">
               <option value="expense">รายจ่าย</option>
               <option value="income">รายรับ</option>
             </select>
           </div>
-          <div>
+          <div class="min-w-0">
             <label for="recDay" class="block text-xs font-semibold text-muted mb-1">วันที่ของเดือน (1–31)</label>
             <input id="recDay" type="number" min="1" max="31" value="1" required class="w-full rounded-xl border input-theme px-3 text-sm tabular-nums">
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
-          <div>
+          <div class="min-w-0">
             <label for="recCategory" class="block text-xs font-semibold text-muted mb-1">หมวดหมู่</label>
             <select id="recCategory" class="w-full rounded-xl border input-theme px-3 text-sm"></select>
           </div>
-          <div>
+          <div class="min-w-0">
             <label for="recAccount" class="block text-xs font-semibold text-muted mb-1">กระเป๋าเงิน</label>
             <select id="recAccount" class="w-full rounded-xl border input-theme px-3 text-sm"></select>
           </div>
@@ -837,11 +837,11 @@
           </select>
         </div>
         <div class="grid grid-cols-4 gap-2">
-          <div>
+          <div class="min-w-0">
             <label for="customCatIcon" class="block text-xs font-semibold text-muted mb-1">ไอคอน</label>
             <input id="customCatIcon" type="text" maxlength="4" value="🏷️" required class="w-full rounded-xl border input-theme text-center text-lg">
           </div>
-          <div class="col-span-3">
+          <div class="col-span-3 min-w-0">
             <label for="customCatName" class="block text-xs font-semibold text-muted mb-1">ชื่อหมวดหมู่</label>
             <input id="customCatName" type="text" maxlength="24" required placeholder="เช่น ทำบุญ, เติมเกม, ขายของ" class="w-full rounded-xl border input-theme px-3 text-sm">
           </div>
