@@ -80,52 +80,74 @@
         </div>
       </section>
 
-      <!-- Month / Year Picker Bar -->
-      <section id="monthPickerBar" aria-label="เลือกเดือนและปี" class="flex items-center justify-between gap-1.5 rounded-2xl surface-card p-1.5 border shadow-xs">
-        <button
-          id="prevMonthBtn"
-          type="button"
-          class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted hover:opacity-80"
-          aria-label="เดือนก่อนหน้า"
-        >
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="15 18 9 12 15 6"/>
-          </svg>
-        </button>
+      <!-- Period Mode & Date Picker Bar -->
+      <section id="monthPickerBar" aria-label="เลือกช่วงเวลา" class="rounded-2xl surface-card p-2 border shadow-xs space-y-1.5">
+        <div id="periodModeGroup" class="grid grid-cols-4 gap-1 rounded-xl surface-pill p-0.5" role="group" aria-label="โหมดช่วงเวลา">
+          <button type="button" data-period-mode="month" class="period-mode-btn rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate" aria-pressed="true">รายเดือน</button>
+          <button type="button" data-period-mode="year" class="period-mode-btn rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate" aria-pressed="false">ทั้งปี</button>
+          <button type="button" data-period-mode="all" class="period-mode-btn rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate" aria-pressed="false">ทั้งหมด</button>
+          <button type="button" data-period-mode="custom" class="period-mode-btn rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate" aria-pressed="false">กำหนดเอง</button>
+        </div>
 
-        <div class="flex items-center justify-center gap-1 flex-1 min-w-0">
-          <label for="monthSelect" class="visually-hidden">เลือกเดือน</label>
-          <select
-            id="monthSelect"
-            class="min-w-0 max-w-full truncate appearance-none bg-transparent font-semibold text-sm text-main text-center rounded-lg px-1.5 py-1.5 cursor-pointer min-h-[40px]"
-          ></select>
+        <div id="monthNavRow" class="flex items-center justify-between gap-1.5">
+          <button
+            id="prevMonthBtn"
+            type="button"
+            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted hover:opacity-80"
+            aria-label="ช่วงก่อนหน้า"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
 
-          <label for="yearSelect" class="visually-hidden">เลือกปี</label>
-          <select
-            id="yearSelect"
-            class="shrink-0 appearance-none bg-transparent font-semibold text-sm text-main text-center rounded-lg px-1.5 py-1.5 cursor-pointer min-h-[40px]"
-          ></select>
+          <div class="flex items-center justify-center gap-1 flex-1 min-w-0">
+            <label for="monthSelect" class="visually-hidden">เลือกเดือน</label>
+            <select
+              id="monthSelect"
+              class="min-w-0 max-w-full truncate appearance-none bg-transparent font-semibold text-sm text-main text-center rounded-lg px-1.5 py-1.5 cursor-pointer min-h-[40px]"
+            ></select>
+
+            <label for="yearSelect" class="visually-hidden">เลือกปี</label>
+            <select
+              id="yearSelect"
+              class="shrink-0 appearance-none bg-transparent font-semibold text-sm text-main text-center rounded-lg px-1.5 py-1.5 cursor-pointer min-h-[40px]"
+            ></select>
+
+            <span id="allTimeLabel" hidden class="text-xs font-semibold text-muted py-1.5 truncate">แสดงรายการทั้งหมดในระบบ</span>
+
+            <button
+              id="todayMonthBtn"
+              type="button"
+              hidden
+              class="shrink-0 whitespace-nowrap rounded-lg surface-subtle border px-2 py-1 text-[11px] font-semibold text-main min-h-[34px]"
+            >
+              เดือนนี้
+            </button>
+          </div>
 
           <button
-            id="todayMonthBtn"
+            id="nextMonthBtn"
             type="button"
-            hidden
-            class="shrink-0 whitespace-nowrap rounded-lg surface-subtle border px-2 py-1 text-[11px] font-semibold text-main min-h-[34px]"
+            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted hover:opacity-80"
+            aria-label="ช่วงถัดไป"
           >
-            เดือนนี้
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"/>
+            </svg>
           </button>
         </div>
 
-        <button
-          id="nextMonthBtn"
-          type="button"
-          class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted hover:opacity-80"
-          aria-label="เดือนถัดไป"
-        >
-          <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="9 18 15 12 9 6"/>
-          </svg>
-        </button>
+        <div id="customRangeRow" hidden class="grid grid-cols-2 gap-1.5 pt-0.5">
+          <div class="min-w-0">
+            <label for="customStartDate" class="block text-[10px] font-semibold text-muted mb-0.5">ตั้งแต่วันที่</label>
+            <input id="customStartDate" type="date" class="w-full min-w-0 max-w-full rounded-xl border input-theme px-2.5 py-1.5 text-xs">
+          </div>
+          <div class="min-w-0">
+            <label for="customEndDate" class="block text-[10px] font-semibold text-muted mb-0.5">ถึงวันที่</label>
+            <input id="customEndDate" type="date" class="w-full min-w-0 max-w-full rounded-xl border input-theme px-2.5 py-1.5 text-xs">
+          </div>
+        </div>
       </section>
 
       <!-- =========================================================
@@ -140,7 +162,7 @@
 
             <div class="relative">
               <div class="flex items-center justify-between gap-2">
-                <p class="text-xs font-medium text-slate-300 min-w-0 truncate">ยอดคงเหลือสุทธิ (รวมยอดยกมา)</p>
+                <p id="summaryBalanceLabel" class="text-xs font-medium text-slate-300 min-w-0 truncate">ยอดคงเหลือสุทธิ (รวมยอดยกมา)</p>
                 <span id="summaryCount" class="shrink-0 whitespace-nowrap rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-slate-200 tabular-nums">0 รายการ</span>
               </div>
 
@@ -160,7 +182,7 @@
                 <div class="min-w-0 rounded-2xl bg-white/10 p-3 backdrop-blur-xs">
                   <div class="flex items-center gap-1.5 text-xs font-medium text-emerald-300">
                     <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-500/20" aria-hidden="true">↓</span>
-                    <span class="truncate">รายรับเดือนนี้</span>
+                    <span id="summaryIncomeLabel" class="truncate">รายรับเดือนนี้</span>
                   </div>
                   <p id="totalIncome" class="mt-1 text-base sm:text-lg font-bold text-emerald-400 tabular-nums truncate">฿0.00</p>
                 </div>
@@ -168,7 +190,7 @@
                 <div class="min-w-0 rounded-2xl bg-white/10 p-3 backdrop-blur-xs">
                   <div class="flex items-center gap-1.5 text-xs font-medium text-rose-300">
                     <span class="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-rose-500/20" aria-hidden="true">↑</span>
-                    <span class="truncate">รายจ่ายเดือนนี้</span>
+                    <span id="summaryExpenseLabel" class="truncate">รายจ่ายเดือนนี้</span>
                   </div>
                   <p id="totalExpense" class="mt-1 text-base sm:text-lg font-bold text-rose-400 tabular-nums truncate">฿0.00</p>
                 </div>
@@ -262,6 +284,29 @@
             </div>
 
             <div id="categoryFilterRow" class="chip-scroller" role="group" aria-label="กรองตามหมวดหมู่" hidden></div>
+            <div id="tagFilterRow" class="chip-scroller" role="group" aria-label="กรองตามแท็ก" hidden></div>
+          </section>
+
+          <!-- Instant Filtered Summary Card -->
+          <section id="filteredSummaryCard" hidden aria-label="สรุปผลลัพธ์ที่กรอง" class="rounded-2xl border surface-card p-3 shadow-xs space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <p id="filteredSummaryTitle" class="text-xs font-bold text-main truncate">ผลลัพธ์ที่กรอง (0 รายการ)</p>
+              <button id="clearAllFiltersBtn" type="button" class="shrink-0 text-xs font-semibold text-rose-500 hover:underline">ล้างตัวกรอง</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+              <div class="min-w-0 rounded-xl surface-subtle border p-2">
+                <p class="text-[10px] text-muted truncate">รายรับ</p>
+                <p id="filteredIncome" class="text-xs font-bold text-emerald-500 tabular-nums truncate">฿0</p>
+              </div>
+              <div class="min-w-0 rounded-xl surface-subtle border p-2">
+                <p class="text-[10px] text-muted truncate">รายจ่าย</p>
+                <p id="filteredExpense" class="text-xs font-bold text-rose-500 tabular-nums truncate">฿0</p>
+              </div>
+              <div class="min-w-0 rounded-xl surface-subtle border p-2">
+                <p class="text-[10px] text-muted truncate">เฉลี่ย/ครั้ง</p>
+                <p id="filteredAvg" class="text-xs font-bold text-main tabular-nums truncate">฿0</p>
+              </div>
+            </div>
           </section>
 
           <!-- Transaction History Grouped by Date -->
@@ -322,6 +367,15 @@
             <h2 class="mt-2.5 text-sm font-semibold text-main">ยังไม่มีข้อมูลสรุปในเดือนนี้</h2>
             <p class="mt-1 text-xs text-muted">เมื่อจดรายรับหรือรายจ่ายในเดือนนี้ กราฟจะแสดงที่นี่</p>
           </div>
+
+          <!-- #Tag Summary Card -->
+          <section id="dashTagCard" hidden aria-label="สรุปยอดตามแท็ก" class="rounded-3xl border surface-card p-4 shadow-xs space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-main">สรุปยอดตาม #แท็ก</h2>
+              <span class="text-[11px] text-muted">แตะเพื่อดูรายการ</span>
+            </div>
+            <div id="dashTagList" class="space-y-2"></div>
+          </section>
 
           <!-- Daily Expense Calendar Heatmap -->
           <section id="dashCalendarCard" aria-label="ปฏิทินรายจ่ายรายวัน" class="rounded-3xl border surface-card p-3.5 sm:p-4 shadow-xs space-y-3">
@@ -787,11 +841,15 @@
               list="txNoteDatalist"
               maxlength="120"
               enterkeyhint="done"
-              placeholder="เช่น กาแฟเย็น, ค่ารถไฟฟ้า, เงินเดือน..."
+              placeholder="เช่น กาแฟเย็น, ค่ารถไฟฟ้า, #ทริปเชียงใหม่..."
               class="w-full rounded-2xl border input-theme px-4 py-2.5"
             >
             <datalist id="txNoteDatalist"></datalist>
             <button id="txNoteSuggestBtn" type="button" hidden class="mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-2.5 py-1.5 text-xs font-semibold text-main truncate"></button>
+            <div id="txTagWrap" class="mt-2 min-w-0" hidden>
+              <p class="text-[11px] font-semibold text-muted mb-1">แท็กด่วน (#ทริป / #โปรเจกต์)</p>
+              <div id="txTagChips" class="flex flex-wrap gap-1.5"></div>
+            </div>
           </div>
         </div>
 

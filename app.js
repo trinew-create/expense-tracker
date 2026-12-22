@@ -139,6 +139,9 @@
     lastSync: null,
     selectedYear: now.getFullYear(),
     selectedMonth: now.getMonth(), // 0-11
+    periodMode: 'month', // 'month' | 'year' | 'all' | 'custom'
+    customStartDate: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`,
+    customEndDate: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
     activeTab: 'history', // 'history' | 'dashboard' | 'wallets' | 'manage'
     walletSubtab: 'wallets', // 'wallets' | 'goals' | 'debts'
     debtFilter: 'open', // 'open' | 'all'
@@ -148,6 +151,7 @@
     filterType: 'all', // 'all' | 'expense' | 'income' | 'transfer'
     filterCategory: 'all',
     filterWallet: 'all',
+    filterTag: 'all',
     sortOrder: 'latest', // 'latest' | 'amount_desc' | 'amount_asc'
     searchQuery: '',
     selectedSubcategory: '',
@@ -171,6 +175,12 @@
     manageConnSummary: document.getElementById('manageConnSummary'),
 
     monthPickerBar: document.getElementById('monthPickerBar'),
+    periodModeBtns: Array.from(document.querySelectorAll('.period-mode-btn')),
+    monthNavRow: document.getElementById('monthNavRow'),
+    allTimeLabel: document.getElementById('allTimeLabel'),
+    customRangeRow: document.getElementById('customRangeRow'),
+    customStartDate: document.getElementById('customStartDate'),
+    customEndDate: document.getElementById('customEndDate'),
     prevMonthBtn: document.getElementById('prevMonthBtn'),
     nextMonthBtn: document.getElementById('nextMonthBtn'),
     monthSelect: document.getElementById('monthSelect'),
@@ -192,8 +202,12 @@
     },
 
     // History Summary & List
+    summaryBalanceLabel: document.getElementById('summaryBalanceLabel'),
+    summaryIncomeLabel: document.getElementById('summaryIncomeLabel'),
+    summaryExpenseLabel: document.getElementById('summaryExpenseLabel'),
     summaryCount: document.getElementById('summaryCount'),
     netBalance: document.getElementById('netBalance'),
+    carryOverBar: document.getElementById('carryOverBar'),
     carryOverAmount: document.getElementById('carryOverAmount'),
     totalIncome: document.getElementById('totalIncome'),
     totalExpense: document.getElementById('totalExpense'),
@@ -218,6 +232,13 @@
     walletFilterText: document.getElementById('walletFilterText'),
     clearWalletFilterBtn: document.getElementById('clearWalletFilterBtn'),
     categoryFilterRow: document.getElementById('categoryFilterRow'),
+    tagFilterRow: document.getElementById('tagFilterRow'),
+    filteredSummaryCard: document.getElementById('filteredSummaryCard'),
+    filteredSummaryTitle: document.getElementById('filteredSummaryTitle'),
+    clearAllFiltersBtn: document.getElementById('clearAllFiltersBtn'),
+    filteredIncome: document.getElementById('filteredIncome'),
+    filteredExpense: document.getElementById('filteredExpense'),
+    filteredAvg: document.getElementById('filteredAvg'),
     txList: document.getElementById('txList'),
     emptyState: document.getElementById('emptyState'),
     emptyStateTitle: document.getElementById('emptyStateTitle'),
@@ -235,6 +256,8 @@
     dashBreakdownSection: document.getElementById('dashBreakdownSection'),
     dashCategoryList: document.getElementById('dashCategoryList'),
     dashEmptyState: document.getElementById('dashEmptyState'),
+    dashTagCard: document.getElementById('dashTagCard'),
+    dashTagList: document.getElementById('dashTagList'),
     dashCalendarCard: document.getElementById('dashCalendarCard'),
     dashNoSpendBadge: document.getElementById('dashNoSpendBadge'),
     dashCalendarGrid: document.getElementById('dashCalendarGrid'),
@@ -320,6 +343,8 @@
     txNote: document.getElementById('txNote'),
     txNoteDatalist: document.getElementById('txNoteDatalist'),
     txNoteSuggestBtn: document.getElementById('txNoteSuggestBtn'),
+    txTagWrap: document.getElementById('txTagWrap'),
+    txTagChips: document.getElementById('txTagChips'),
     txSubmitBtn: document.getElementById('txSubmitBtn'),
     txDuplicateBtn: document.getElementById('txDuplicateBtn'),
     txDeleteBtn: document.getElementById('txDeleteBtn'),
@@ -1017,6 +1042,75 @@
     }
   }
 
+  function extractTags(note) {
+    const text = String(note || '');
+    const matches = text.match(/#([^\s#.,!?;:()\[\]{}"'`]+)/gu) || [];
+    const seen = new Set();
+    const out = [];
+    for (const m of matches) {
+      const clean = m.trim();
+      const key = clean.toLowerCase();
+      if (clean.length <= 1 || seen.has(key)) continue;
+      seen.add(key);
+      out.push(clean);
+    }
+    return out;
+  }
+
+  function getAllKnownTags() {
+    const counts = new Map();
+    const canonical = new Map();
+    for (const tx of state.transactions) {
+      for (const tag of extractTags(tx.note)) {
+        const key = tag.toLowerCase();
+        counts.set(key, (counts.get(key) || 0) + 1);
+        if (!canonical.has(key)) canonical.set(key, tag);
+      }
+    }
+    return Array.from(counts.entries())
+      .toSorted((a, b) => b[1] - a[1])
+      .slice(0, 20)
+      .map(([key]) => canonical.get(key));
+  }
+
+  function syncPeriodControls() {
+    const mode = state.periodMode;
+    for (const btn of els.periodModeBtns) {
+      const active = (btn.dataset.periodMode || 'month') === mode;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.className = active
+        ? 'period-mode-btn rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate surface-card shadow-xs text-main'
+        : 'period-mode-btn rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate text-muted';
+    }
+
+    els.monthNavRow.hidden = mode === 'custom';
+    els.customRangeRow.hidden = mode !== 'custom';
+    els.prevMonthBtn.hidden = mode === 'all' || mode === 'custom';
+    els.nextMonthBtn.hidden = mode === 'all' || mode === 'custom';
+    els.monthSelect.hidden = mode !== 'month';
+    els.yearSelect.hidden = mode === 'all' || mode === 'custom';
+    els.allTimeLabel.hidden = mode !== 'all';
+
+    if (mode === 'month') {
+      const isCurrentMonth =
+        state.selectedYear === now.getFullYear() && state.selectedMonth === now.getMonth();
+      els.todayMonthBtn.hidden = isCurrentMonth;
+      els.todayMonthBtn.textContent = 'เดือนนี้';
+    } else if (mode === 'year') {
+      els.todayMonthBtn.hidden = state.selectedYear === now.getFullYear();
+      els.todayMonthBtn.textContent = 'ปีนี้';
+    } else {
+      els.todayMonthBtn.hidden = true;
+    }
+
+    if (els.customStartDate.value !== state.customStartDate) {
+      els.customStartDate.value = state.customStartDate;
+    }
+    if (els.customEndDate.value !== state.customEndDate) {
+      els.customEndDate.value = state.customEndDate;
+    }
+  }
+
   // ==================== Month/Year & Calculations ====================
   function populateMonthYearSelectors() {
     const monthOptions = THAI_MONTHS_FULL.map((name, idx) => {
@@ -1045,16 +1139,19 @@
     els.monthSelect.value = String(state.selectedMonth);
     els.yearSelect.value = String(state.selectedYear);
 
-    const isCurrentMonth =
-      state.selectedYear === now.getFullYear() && state.selectedMonth === now.getMonth();
-    els.todayMonthBtn.hidden = isCurrentMonth;
+    syncPeriodControls();
   }
 
   function shiftMonth(delta) {
-    const d = new Date(state.selectedYear, state.selectedMonth + delta, 1);
-    state.selectedYear = d.getFullYear();
-    state.selectedMonth = d.getMonth();
+    if (state.periodMode === 'year') {
+      state.selectedYear += delta;
+    } else {
+      const d = new Date(state.selectedYear, state.selectedMonth + delta, 1);
+      state.selectedYear = d.getFullYear();
+      state.selectedMonth = d.getMonth();
+    }
     state.filterCategory = 'all';
+    state.filterTag = 'all';
     renderApp();
   }
 
@@ -1065,6 +1162,26 @@
   function getMonthTransactions() {
     const prefix = getSelectedMonthPrefix();
     return state.transactions.filter((tx) => String(tx.date || '').startsWith(prefix));
+  }
+
+  function getPeriodTransactions() {
+    if (state.periodMode === 'year') {
+      const prefix = `${state.selectedYear}-`;
+      return state.transactions.filter((tx) => String(tx.date || '').startsWith(prefix));
+    }
+    if (state.periodMode === 'all') {
+      return [...state.transactions];
+    }
+    if (state.periodMode === 'custom') {
+      let start = state.customStartDate || '0000-01-01';
+      let end = state.customEndDate || '9999-12-31';
+      if (start > end) [start, end] = [end, start];
+      return state.transactions.filter((tx) => {
+        const d = String(tx.date || '').slice(0, 10);
+        return d >= start && d <= end;
+      });
+    }
+    return getMonthTransactions();
   }
 
   function getCarryOverBalance() {
@@ -1154,13 +1271,14 @@
   }
 
   // ==================== Rendering: History Tab ====================
-  function renderSummary(monthItems) {
-    const carryOver = getCarryOverBalance();
+  function renderSummary(periodItems) {
+    const isMonthMode = state.periodMode === 'month';
+    const carryOver = isMonthMode ? getCarryOverBalance() : 0;
     let income = 0;
     let expense = 0;
     let nonTransferCount = 0;
 
-    for (const tx of monthItems) {
+    for (const tx of periodItems) {
       if (tx.type === 'transfer') continue;
       nonTransferCount += 1;
       const amt = Number(tx.amount) || 0;
@@ -1171,7 +1289,22 @@
     const net = Math.round((carryOver + income - expense) * 100) / 100;
     const availableFunds = Math.round((carryOver + income) * 100) / 100;
 
-    els.summaryCount.textContent = `${monthItems.length} รายการ`;
+    const periodTitle = state.periodMode === 'year'
+      ? `ปี ${state.selectedYear + 543}`
+      : state.periodMode === 'all'
+        ? 'ทั้งหมด'
+        : state.periodMode === 'custom'
+          ? 'ช่วงที่เลือก'
+          : 'เดือนนี้';
+
+    els.summaryBalanceLabel.textContent = isMonthMode
+      ? 'ยอดคงเหลือสุทธิ (รวมยอดยกมา)'
+      : `ยอดสุทธิ (${periodTitle})`;
+    els.summaryIncomeLabel.textContent = `รายรับ${periodTitle}`;
+    els.summaryExpenseLabel.textContent = `รายจ่าย${periodTitle}`;
+    els.carryOverBar.hidden = !isMonthMode;
+
+    els.summaryCount.textContent = `${periodItems.length} รายการ`;
     els.netBalance.textContent = formatBaht(net);
     els.netBalance.classList.toggle('text-rose-300', net < 0);
     els.netBalance.classList.toggle('text-white', net >= 0);
@@ -1203,7 +1336,7 @@
 
     // Overall Budget mini-bar in Summary Card
     const overallBudget = Number(state.settings.budgets?.overall) || 0;
-    if (overallBudget > 0) {
+    if (isMonthMode && overallBudget > 0) {
       els.summaryBudgetWrap.hidden = false;
       const pct = Math.round((expense / overallBudget) * 100);
       const remaining = Math.round((overallBudget - expense) * 100) / 100;
@@ -1366,14 +1499,18 @@
     return groups;
   }
 
-  function getSearchAndTypeFiltered(monthItems) {
+  function getSearchAndTypeFiltered(periodItems) {
     const q = state.searchQuery.trim().toLowerCase();
-    return monthItems.filter((tx) => {
+    return periodItems.filter((tx) => {
       if (state.filterType !== 'all' && tx.type !== state.filterType) return false;
       if (state.filterWallet !== 'all') {
         const acc = tx.account || DEFAULT_ACCOUNT_NAME;
         const toAcc = tx.to_account || '';
         if (acc !== state.filterWallet && toAcc !== state.filterWallet) return false;
+      }
+      if (state.filterTag !== 'all') {
+        const txTags = extractTags(tx.note).map((t) => t.toLowerCase());
+        if (!txTags.includes(state.filterTag.toLowerCase())) return false;
       }
       if (q) {
         const haystack = [
@@ -1471,7 +1608,50 @@
     els.categoryFilterRow.replaceChildren(...chips);
   }
 
-  function renderTransactionList(monthItems) {
+  function renderTagFilterChips(periodItems) {
+    const counts = new Map();
+    const canonical = new Map();
+    for (const tx of periodItems) {
+      for (const tag of extractTags(tx.note)) {
+        const key = tag.toLowerCase();
+        counts.set(key, (counts.get(key) || 0) + 1);
+        if (!canonical.has(key)) canonical.set(key, tag);
+      }
+    }
+    const tags = Array.from(counts.entries())
+      .toSorted((a, b) => b[1] - a[1])
+      .map(([key, count]) => ({ tag: canonical.get(key), count }));
+
+    if (tags.length === 0 && state.filterTag === 'all') {
+      els.tagFilterRow.hidden = true;
+      els.tagFilterRow.replaceChildren();
+      return;
+    }
+
+    els.tagFilterRow.hidden = false;
+    const makeChip = (val, label, active) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(active));
+      btn.className = active
+        ? 'rounded-xl btn-accent px-3 py-1.5 text-xs font-semibold min-h-[34px] shadow-xs whitespace-nowrap'
+        : 'rounded-xl border surface-card px-3 py-1.5 text-xs font-semibold text-main min-h-[34px] whitespace-nowrap';
+      btn.textContent = label;
+      btn.addEventListener('click', () => {
+        state.filterTag = state.filterTag === val && val !== 'all' ? 'all' : val;
+        renderApp();
+      });
+      return btn;
+    };
+
+    const chips = [makeChip('all', 'ทุกแท็ก', state.filterTag === 'all')];
+    for (const t of tags) {
+      chips.push(makeChip(t.tag, `${t.tag} (${t.count})`, state.filterTag.toLowerCase() === t.tag.toLowerCase()));
+    }
+    els.tagFilterRow.replaceChildren(...chips);
+  }
+
+  function renderTransactionList(periodItems) {
     for (const btn of els.sortBtns) {
       const active = (btn.dataset.sort || 'latest') === state.sortOrder;
       btn.setAttribute('aria-pressed', String(active));
@@ -1487,18 +1667,45 @@
       els.walletFilterBadge.hidden = true;
     }
 
-    const baseFiltered = getSearchAndTypeFiltered(monthItems);
+    const baseFiltered = getSearchAndTypeFiltered(periodItems);
     const filtered =
       state.filterCategory === 'all'
         ? baseFiltered
         : baseFiltered.filter((tx) => tx.type !== 'transfer' && matchesCategoryFilter(tx.category, state.filterCategory));
 
+    const hasSearchOrFilter =
+      Boolean(state.searchQuery.trim()) ||
+      state.filterType !== 'all' ||
+      state.filterCategory !== 'all' ||
+      state.filterWallet !== 'all' ||
+      state.filterTag !== 'all';
+
+    if (hasSearchOrFilter) {
+      let fInc = 0;
+      let fExp = 0;
+      let fNonTransfer = 0;
+      for (const tx of filtered) {
+        if (tx.type === 'transfer') continue;
+        fNonTransfer += 1;
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'income') fInc += amt;
+        else fExp += amt;
+      }
+      const totalForAvg = fExp > 0 ? fExp : fInc;
+      const avg = fNonTransfer > 0 ? totalForAvg / fNonTransfer : 0;
+      els.filteredSummaryCard.hidden = false;
+      els.filteredSummaryTitle.textContent = `ผลลัพธ์ที่กรอง (${filtered.length} รายการ)`;
+      els.filteredIncome.textContent = formatBaht(fInc, { compact: true });
+      els.filteredExpense.textContent = formatBaht(fExp, { compact: true });
+      els.filteredAvg.textContent = formatBaht(avg, { compact: true });
+    } else {
+      els.filteredSummaryCard.hidden = true;
+    }
+
     if (filtered.length === 0) {
       els.txList.replaceChildren();
       els.emptyState.hidden = false;
-      const hasSearchOrFilter =
-        state.searchQuery.trim() || state.filterType !== 'all' || state.filterCategory !== 'all' || state.filterWallet !== 'all';
-      els.emptyStateTitle.textContent = hasSearchOrFilter ? 'ไม่พบรายการที่ตรงกับตัวกรอง' : 'ยังไม่มีรายการในเดือนนี้';
+      els.emptyStateTitle.textContent = hasSearchOrFilter ? 'ไม่พบรายการที่ตรงกับตัวกรอง' : 'ยังไม่มีรายการในช่วงเวลานี้';
       els.emptyStateDesc.textContent = hasSearchOrFilter
         ? 'ลองล้างคำค้นหาหรือเปลี่ยนตัวกรองด้านบนดูนะครับ'
         : 'แตะปุ่ม + ด้านล่างขวาเพื่อเริ่มจดรายรับหรือรายจ่ายได้เลย';
@@ -1715,7 +1922,14 @@
         entry.pct = grandTotal > 0 ? (entry.amount / grandTotal) * 100 : 0;
       }
 
-      const defaultLabel = isIncome ? 'รายรับเดือนนี้' : 'รายจ่ายเดือนนี้';
+      const periodWord = state.periodMode === 'year'
+        ? `ปี ${state.selectedYear + 543}`
+        : state.periodMode === 'all'
+          ? 'ทั้งหมด'
+          : state.periodMode === 'custom'
+            ? 'ช่วงที่เลือก'
+            : 'เดือนนี้';
+      const defaultLabel = isIncome ? `รายรับ${periodWord}` : `รายจ่าย${periodWord}`;
       const defaultAmount = formatBaht(grandTotal);
       const defaultSub = `${entries.length} หมวด · ${filtered.length} รายการ`;
       const setCenterText = (l, a, s) => {
@@ -1726,11 +1940,17 @@
       setCenterText(defaultLabel, defaultAmount, defaultSub);
 
       const today = new Date();
-      const isCurrentMonth =
-        state.selectedYear === today.getFullYear() && state.selectedMonth === today.getMonth();
-      const daysDivisor = isCurrentMonth
-        ? Math.max(today.getDate(), 1)
-        : new Date(state.selectedYear, state.selectedMonth + 1, 0).getDate();
+      let daysDivisor = 1;
+      if (state.periodMode === 'month') {
+        const isCurrentMonth =
+          state.selectedYear === today.getFullYear() && state.selectedMonth === today.getMonth();
+        daysDivisor = isCurrentMonth
+          ? Math.max(today.getDate(), 1)
+          : new Date(state.selectedYear, state.selectedMonth + 1, 0).getDate();
+      } else {
+        const uniqueDates = new Set(filtered.map((tx) => tx.date).filter(Boolean));
+        daysDivisor = Math.max(uniqueDates.size, 1);
+      }
       els.dashDailyAvg.textContent = formatBaht(grandTotal / daysDivisor);
 
       const top = entries[0];
@@ -1796,16 +2016,18 @@
       }
       els.dashDonutSvg.replaceChildren(track, group);
 
-      const prevDate = new Date(state.selectedYear, state.selectedMonth - 1, 1);
-      const prevYear = prevDate.getFullYear();
-      const prevMonth = prevDate.getMonth();
       const prevTotals = new Map();
-      for (const tx of state.transactions) {
-        if (tx.type !== type || !tx.date) continue;
-        const [y, m] = tx.date.split('-').map(Number);
-        if (y === prevYear && m - 1 === prevMonth) {
-          const mainCat = parseCategoryPath(tx.category).main;
-          prevTotals.set(mainCat, (prevTotals.get(mainCat) || 0) + (Number(tx.amount) || 0));
+      if (state.periodMode === 'month') {
+        const prevDate = new Date(state.selectedYear, state.selectedMonth - 1, 1);
+        const prevYear = prevDate.getFullYear();
+        const prevMonth = prevDate.getMonth();
+        for (const tx of state.transactions) {
+          if (tx.type !== type || !tx.date) continue;
+          const [y, m] = tx.date.split('-').map(Number);
+          if (y === prevYear && m - 1 === prevMonth) {
+            const mainCat = parseCategoryPath(tx.category).main;
+            prevTotals.set(mainCat, (prevTotals.get(mainCat) || 0) + (Number(tx.amount) || 0));
+          }
         }
       }
 
@@ -1952,8 +2174,79 @@
       els.dashCategoryList.replaceChildren(...cards);
     }
 
-    renderDashboardCalendar(monthItems);
+    renderDashboardTags(monthItems);
+    if (state.periodMode === 'month') {
+      els.dashCalendarCard.hidden = false;
+      renderDashboardCalendar(monthItems);
+    } else {
+      els.dashCalendarCard.hidden = true;
+    }
     renderTrendAndAnnual();
+  }
+
+  function renderDashboardTags(periodItems) {
+    if (!els.dashTagCard || !els.dashTagList) return;
+    const tagMap = new Map();
+    for (const tx of periodItems) {
+      if (tx.type === 'transfer') continue;
+      const amt = Number(tx.amount) || 0;
+      for (const tag of extractTags(tx.note)) {
+        const key = tag.toLowerCase();
+        const prev = tagMap.get(key) || { tag, expense: 0, income: 0, count: 0 };
+        prev.count += 1;
+        if (tx.type === 'income') prev.income += amt;
+        else prev.expense += amt;
+        tagMap.set(key, prev);
+      }
+    }
+
+    const entries = Array.from(tagMap.values()).toSorted(
+      (a, b) => (b.expense + b.income) - (a.expense + a.income),
+    );
+    if (entries.length === 0) {
+      els.dashTagCard.hidden = true;
+      els.dashTagList.replaceChildren();
+      return;
+    }
+
+    els.dashTagCard.hidden = false;
+    const rows = entries.map((entry) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-full flex items-center justify-between gap-2 rounded-2xl surface-subtle border px-3 py-2.5 text-left';
+      const left = document.createElement('div');
+      left.className = 'min-w-0';
+      const title = document.createElement('p');
+      title.className = 'text-xs font-bold text-main truncate';
+      title.textContent = entry.tag;
+      const sub = document.createElement('p');
+      sub.className = 'text-[11px] text-muted tabular-nums';
+      sub.textContent = `${entry.count} รายการ`;
+      left.append(title, sub);
+
+      const right = document.createElement('div');
+      right.className = 'text-right shrink-0 tabular-nums';
+      if (entry.expense > 0) {
+        const expEl = document.createElement('p');
+        expEl.className = 'text-xs font-bold text-rose-500';
+        expEl.textContent = `-${formatBaht(entry.expense)}`;
+        right.appendChild(expEl);
+      }
+      if (entry.income > 0) {
+        const incEl = document.createElement('p');
+        incEl.className = 'text-xs font-bold text-emerald-500';
+        incEl.textContent = `+${formatBaht(entry.income)}`;
+        right.appendChild(incEl);
+      }
+      btn.append(left, right);
+      btn.addEventListener('click', () => {
+        state.filterTag = entry.tag;
+        setActiveTab('history');
+        renderApp();
+      });
+      return btn;
+    });
+    els.dashTagList.replaceChildren(...rows);
   }
 
   function renderDashboardCalendar(monthItems) {
@@ -2712,11 +3005,13 @@
     populateMonthYearSelectors();
     renderFilterButtons();
     const monthItems = getMonthTransactions();
-    renderSummary(monthItems);
+    const periodItems = getPeriodTransactions();
+    renderSummary(periodItems);
     renderDueRecurring(monthItems);
-    renderCategoryFilterChips(monthItems);
-    renderTransactionList(monthItems);
-    renderDashboard(monthItems);
+    renderCategoryFilterChips(periodItems);
+    renderTagFilterChips(periodItems);
+    renderTransactionList(periodItems);
+    renderDashboard(periodItems);
     renderWalletsAndBudgets(monthItems);
     renderManageTab();
   }
@@ -3103,6 +3398,51 @@
     els.dateYesterdayBtn.setAttribute('aria-pressed', String(current === yesterday));
   }
 
+  function renderTxTagChips() {
+    if (!els.txTagWrap || !els.txTagChips) return;
+    const known = getAllKnownTags();
+    const activeTags = new Set(extractTags(els.txNote.value).map((t) => t.toLowerCase()));
+    const combined = [...known];
+    for (const t of extractTags(els.txNote.value)) {
+      if (!combined.some((k) => k.toLowerCase() === t.toLowerCase())) combined.unshift(t);
+    }
+
+    if (combined.length === 0) {
+      els.txTagWrap.hidden = true;
+      els.txTagChips.replaceChildren();
+      return;
+    }
+
+    els.txTagWrap.hidden = false;
+    const chips = combined.slice(0, 12).map((tag) => {
+      const active = activeTags.has(tag.toLowerCase());
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(active));
+      btn.className = active
+        ? 'rounded-xl btn-accent px-2.5 py-1 text-[11px] font-semibold min-h-[30px]'
+        : 'rounded-xl border surface-subtle px-2.5 py-1 text-[11px] font-semibold text-main min-h-[30px]';
+      btn.textContent = tag;
+      btn.addEventListener('click', () => toggleTagInNote(tag));
+      return btn;
+    });
+    els.txTagChips.replaceChildren(...chips);
+  }
+
+  function toggleTagInNote(tag) {
+    const curr = els.txNote.value.trim();
+    const existing = extractTags(curr);
+    const has = existing.some((t) => t.toLowerCase() === tag.toLowerCase());
+    if (has) {
+      const escaped = tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      els.txNote.value = curr.replace(new RegExp(`(^|\\s)${escaped}(?=\\s|$)`, 'gi'), ' ').replace(/\s+/g, ' ').trim();
+    } else {
+      els.txNote.value = curr ? `${curr} ${tag}` : tag;
+    }
+    renderTxTagChips();
+    updateNoteCategorySuggestion();
+  }
+
   function openAddTransaction(defaultType = 'expense') {
     state.editingId = null;
     els.txForm.reset();
@@ -3114,6 +3454,7 @@
     els.txAmountCalcPreview.hidden = true;
     els.txNoteSuggestBtn.hidden = true;
     populateNoteDatalist();
+    renderTxTagChips();
 
     els.typeExpense.checked = defaultType === 'expense';
     els.typeIncome.checked = defaultType === 'income';
@@ -3147,6 +3488,7 @@
     els.txAmountCalcPreview.hidden = true;
     els.txNoteSuggestBtn.hidden = true;
     populateNoteDatalist();
+    renderTxTagChips();
 
     const type = ['income', 'expense', 'transfer'].includes(tx.type) ? tx.type : 'expense';
     els.typeIncome.checked = type === 'income';
@@ -3780,24 +4122,59 @@
     els.settingsBtn.addEventListener('click', openSettingsModal);
     els.bannerSetupBtn.addEventListener('click', openSettingsModal);
 
-    // Month/Year navigation
+    // Period & Month/Year navigation
+    for (const btn of els.periodModeBtns) {
+      btn.addEventListener('click', () => {
+        state.periodMode = btn.dataset.periodMode || 'month';
+        state.filterCategory = 'all';
+        state.filterTag = 'all';
+        renderApp();
+      });
+    }
+    els.customStartDate.addEventListener('change', () => {
+      state.customStartDate = els.customStartDate.value;
+      state.filterCategory = 'all';
+      state.filterTag = 'all';
+      renderApp();
+    });
+    els.customEndDate.addEventListener('change', () => {
+      state.customEndDate = els.customEndDate.value;
+      state.filterCategory = 'all';
+      state.filterTag = 'all';
+      renderApp();
+    });
     els.prevMonthBtn.addEventListener('click', () => shiftMonth(-1));
     els.nextMonthBtn.addEventListener('click', () => shiftMonth(1));
     els.monthSelect.addEventListener('change', () => {
       state.selectedMonth = Number(els.monthSelect.value);
       state.filterCategory = 'all';
+      state.filterTag = 'all';
       renderApp();
     });
     els.yearSelect.addEventListener('change', () => {
       state.selectedYear = Number(els.yearSelect.value);
       state.filterCategory = 'all';
+      state.filterTag = 'all';
       renderApp();
     });
     els.todayMonthBtn.addEventListener('click', () => {
       const today = new Date();
       state.selectedYear = today.getFullYear();
-      state.selectedMonth = today.getMonth();
+      if (state.periodMode === 'month') {
+        state.selectedMonth = today.getMonth();
+      }
       state.filterCategory = 'all';
+      state.filterTag = 'all';
+      renderApp();
+    });
+    els.clearAllFiltersBtn.addEventListener('click', () => {
+      state.searchQuery = '';
+      els.txSearchInput.value = '';
+      els.txSearchClearBtn.hidden = true;
+      state.filterType = 'all';
+      state.filterCategory = 'all';
+      state.filterWallet = 'all';
+      state.filterTag = 'all';
       renderApp();
     });
 
@@ -3824,8 +4201,10 @@
     els.txSearchInput.addEventListener('input', () => {
       state.searchQuery = els.txSearchInput.value;
       els.txSearchClearBtn.hidden = !state.searchQuery;
-      renderCategoryFilterChips(getMonthTransactions());
-      renderTransactionList(getMonthTransactions());
+      const periodItems = getPeriodTransactions();
+      renderCategoryFilterChips(periodItems);
+      renderTagFilterChips(periodItems);
+      renderTransactionList(periodItems);
     });
     els.txSearchClearBtn.addEventListener('click', () => {
       state.searchQuery = '';
@@ -3843,7 +4222,7 @@
     for (const btn of els.dashTypeBtns) {
       btn.addEventListener('click', () => {
         state.dashboardType = btn.dataset.dashType || 'expense';
-        renderDashboard(getMonthTransactions());
+        renderDashboard(getPeriodTransactions());
       });
     }
 
@@ -3858,7 +4237,7 @@
     for (const btn of els.sortBtns) {
       btn.addEventListener('click', () => {
         state.sortOrder = btn.dataset.sort || 'latest';
-        renderTransactionList(getMonthTransactions());
+        renderTransactionList(getPeriodTransactions());
       });
     }
 
@@ -4030,7 +4409,10 @@
       if (els.txAmount.value.trim()) validateAmountField();
     });
 
-    els.txNote.addEventListener('input', updateNoteCategorySuggestion);
+    els.txNote.addEventListener('input', () => {
+      updateNoteCategorySuggestion();
+      renderTxTagChips();
+    });
     els.txNoteSuggestBtn.addEventListener('click', () => {
       const cat = els.txNoteSuggestBtn.dataset.suggestCat;
       const type = els.typeIncome.checked ? 'income' : 'expense';
