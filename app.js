@@ -140,6 +140,8 @@
     selectedYear: now.getFullYear(),
     selectedMonth: now.getMonth(), // 0-11
     periodMode: 'month', // 'month' | 'year' | 'all' | 'custom'
+    periodMenuOpen: false,
+    filterDrawerOpen: false,
     customStartDate: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`,
     customEndDate: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
     activeTab: 'history', // 'history' | 'dashboard' | 'wallets' | 'manage'
@@ -175,6 +177,8 @@
     manageConnSummary: document.getElementById('manageConnSummary'),
 
     monthPickerBar: document.getElementById('monthPickerBar'),
+    togglePeriodModeBtn: document.getElementById('togglePeriodModeBtn'),
+    periodModeGroup: document.getElementById('periodModeGroup'),
     periodModeBtns: Array.from(document.querySelectorAll('.period-mode-btn')),
     monthNavRow: document.getElementById('monthNavRow'),
     allTimeLabel: document.getElementById('allTimeLabel'),
@@ -223,9 +227,14 @@
     dueRecurringCount: document.getElementById('dueRecurringCount'),
     dueRecurringList: document.getElementById('dueRecurringList'),
 
+    quickAddSection: document.getElementById('quickAddSection'),
+    quickAddRow: document.getElementById('quickAddRow'),
     txSearchForm: document.getElementById('txSearchForm'),
     txSearchInput: document.getElementById('txSearchInput'),
     txSearchClearBtn: document.getElementById('txSearchClearBtn'),
+    toggleFilterDrawerBtn: document.getElementById('toggleFilterDrawerBtn'),
+    filterActiveCount: document.getElementById('filterActiveCount'),
+    filterDrawer: document.getElementById('filterDrawer'),
     filterBtns: Array.from(document.querySelectorAll('.filter-btn')),
     sortBtns: Array.from(document.querySelectorAll('.sort-btn')),
     walletFilterBadge: document.getElementById('walletFilterBadge'),
@@ -328,8 +337,10 @@
     txAmountError: document.getElementById('txAmountError'),
     txAccountLabel: document.getElementById('txAccountLabel'),
     txAccount: document.getElementById('txAccount'),
+    txAccountPills: document.getElementById('txAccountPills'),
     txToAccountWrap: document.getElementById('txToAccountWrap'),
     txToAccount: document.getElementById('txToAccount'),
+    txToAccountPills: document.getElementById('txToAccountPills'),
     txAccountError: document.getElementById('txAccountError'),
     txCategoryFieldset: document.getElementById('txCategoryFieldset'),
     categoryGrid: document.getElementById('categoryGrid'),
@@ -346,6 +357,7 @@
     txTagWrap: document.getElementById('txTagWrap'),
     txTagChips: document.getElementById('txTagChips'),
     txSubmitBtn: document.getElementById('txSubmitBtn'),
+    txEditActionsRow: document.getElementById('txEditActionsRow'),
     txDuplicateBtn: document.getElementById('txDuplicateBtn'),
     txDeleteBtn: document.getElementById('txDeleteBtn'),
 
@@ -1083,13 +1095,28 @@
         : 'period-mode-btn rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate text-muted';
     }
 
-    els.monthNavRow.hidden = mode === 'custom';
+    const modeLabels = {
+      month: 'รายเดือน',
+      year: 'ทั้งปี',
+      all: 'ทั้งหมด',
+      custom: 'กำหนดเอง',
+    };
+    els.togglePeriodModeBtn.textContent = `${modeLabels[mode] || 'รายเดือน'} ${state.periodMenuOpen ? '▴' : '▾'}`;
+    els.togglePeriodModeBtn.setAttribute('aria-expanded', String(state.periodMenuOpen));
+    els.periodModeGroup.hidden = !state.periodMenuOpen;
+
+    els.monthNavRow.hidden = false;
     els.customRangeRow.hidden = mode !== 'custom';
     els.prevMonthBtn.hidden = mode === 'all' || mode === 'custom';
     els.nextMonthBtn.hidden = mode === 'all' || mode === 'custom';
     els.monthSelect.hidden = mode !== 'month';
     els.yearSelect.hidden = mode === 'all' || mode === 'custom';
-    els.allTimeLabel.hidden = mode !== 'all';
+    els.allTimeLabel.hidden = mode !== 'all' && mode !== 'custom';
+    if (mode === 'custom') {
+      els.allTimeLabel.textContent = 'ช่วงวันที่กำหนดเอง';
+    } else if (mode === 'all') {
+      els.allTimeLabel.textContent = 'แสดงทั้งหมด';
+    }
 
     if (mode === 'month') {
       const isCurrentMonth =
@@ -3000,10 +3027,64 @@
       : 'ยังไม่ได้กรอก PIN / เชื่อมต่อ';
   }
 
+  function renderQuickAddShortcuts() {
+    if (!els.quickAddRow) return;
+    const freq = new Map();
+    for (const tx of state.transactions) {
+      if (tx.type !== 'expense' || !tx.category) continue;
+      const cat = String(tx.category).trim();
+      freq.set(cat, (freq.get(cat) || 0) + 1);
+    }
+
+    let topCats = Array.from(freq.entries())
+      .toSorted((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([cat]) => cat);
+
+    if (topCats.length === 0) {
+      topCats = [
+        'มินิมาร์ท > เซเว่น',
+        'อาหาร > ร้านอาหาร',
+        'กาแฟ/เครื่องดื่ม > กาแฟ',
+        'เดินทาง > วินมอเตอร์ไซค์',
+        'รถ > เติมน้ำมัน',
+      ];
+    }
+
+    const chips = topCats.map((catPath) => {
+      const parsed = parseCategoryPath(catPath);
+      const meta = getCategoryMeta('expense', parsed.main);
+      const shortLabel = parsed.sub || parsed.main;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'shrink-0 inline-flex items-center gap-1.5 rounded-2xl border surface-card px-3 py-1.5 text-xs font-semibold text-main min-h-[38px] shadow-xs';
+      btn.textContent = `${meta.icon} ${shortLabel}`;
+      btn.addEventListener('click', () => openAddTransaction('expense', { presetCategory: catPath }));
+      return btn;
+    });
+    els.quickAddRow.replaceChildren(...chips);
+  }
+
+  function syncFilterDrawerUI() {
+    if (!els.filterDrawer || !els.toggleFilterDrawerBtn) return;
+    let activeCount = 0;
+    if (state.filterType !== 'all') activeCount += 1;
+    if (state.filterCategory !== 'all') activeCount += 1;
+    if (state.filterTag !== 'all') activeCount += 1;
+    if (state.sortOrder !== 'latest') activeCount += 1;
+
+    els.filterDrawer.hidden = !state.filterDrawerOpen;
+    els.toggleFilterDrawerBtn.setAttribute('aria-expanded', String(state.filterDrawerOpen));
+    els.filterActiveCount.hidden = activeCount === 0;
+    els.filterActiveCount.textContent = String(activeCount);
+  }
+
   function renderApp() {
     els.setupBanner.hidden = isConfigured();
     populateMonthYearSelectors();
     renderFilterButtons();
+    renderQuickAddShortcuts();
+    syncFilterDrawerUI();
     const monthItems = getMonthTransactions();
     const periodItems = getPeriodTransactions();
     renderSummary(periodItems);
@@ -3017,6 +3098,28 @@
   }
 
   // ==================== Bottom Sheet: Add / Edit Transaction ====================
+  function renderWalletPills(containerEl, selectEl, wallets) {
+    if (!containerEl || !selectEl) return;
+    const current = selectEl.value;
+    const pills = wallets.map((w) => {
+      const active = w.name === current;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(active));
+      btn.className = active
+        ? 'rounded-xl btn-accent px-3 py-1.5 text-xs font-semibold min-h-[36px] shadow-xs'
+        : 'rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[36px]';
+      btn.textContent = `${w.icon} ${w.name}`;
+      btn.addEventListener('click', () => {
+        selectEl.value = w.name;
+        renderWalletPills(containerEl, selectEl, wallets);
+        clearFieldError(els.txToAccount, els.txAccountError);
+      });
+      return btn;
+    });
+    containerEl.replaceChildren(...pills);
+  }
+
   function populateWalletSelects(selectedAcc = '', selectedToAcc = '') {
     const wallets = state.settings.wallets;
     const makeOpts = (selected) =>
@@ -3032,12 +3135,17 @@
       ? selectedAcc
       : wallets[0]?.name || DEFAULT_ACCOUNT_NAME;
     els.txAccount.replaceChildren(...makeOpts(acc));
+    els.txAccount.value = acc;
 
     const fallbackTo = wallets.find((w) => w.name !== acc)?.name || acc;
     const toAcc = selectedToAcc && wallets.some((w) => w.name === selectedToAcc)
       ? selectedToAcc
       : fallbackTo;
     els.txToAccount.replaceChildren(...makeOpts(toAcc));
+    els.txToAccount.value = toAcc;
+
+    renderWalletPills(els.txAccountPills, els.txAccount, wallets);
+    renderWalletPills(els.txToAccountPills, els.txToAccount, wallets);
   }
 
   function syncTransactionTypeUI(type) {
@@ -3443,12 +3551,13 @@
     updateNoteCategorySuggestion();
   }
 
-  function openAddTransaction(defaultType = 'expense') {
+  function openAddTransaction(defaultType = 'expense', { presetCategory = '' } = {}) {
     state.editingId = null;
     els.txForm.reset();
     els.txId.value = '';
     els.txDialogTitle.textContent = defaultType === 'transfer' ? 'โอนเงินระหว่างกระเป๋า' : 'จดรายการใหม่';
     els.txSubmitBtn.textContent = 'บันทึกรายการ';
+    els.txEditActionsRow.hidden = true;
     els.txDuplicateBtn.hidden = true;
     els.txDeleteBtn.hidden = true;
     els.txAmountCalcPreview.hidden = true;
@@ -3464,6 +3573,9 @@
     syncQuickDateButtons();
     populateWalletSelects();
     syncTransactionTypeUI(defaultType);
+    if (defaultType !== 'transfer' && presetCategory) {
+      renderCategoryGrid(defaultType, presetCategory);
+    }
     renderTemplateStrip();
 
     clearFieldError(els.txAmount, els.txAmountError);
@@ -3483,6 +3595,7 @@
     els.txId.value = tx.id;
     els.txDialogTitle.textContent = 'แก้ไขรายการ';
     els.txSubmitBtn.textContent = 'บันทึกการแก้ไข';
+    els.txEditActionsRow.hidden = false;
     els.txDuplicateBtn.hidden = false;
     els.txDeleteBtn.hidden = false;
     els.txAmountCalcPreview.hidden = true;
@@ -4123,9 +4236,14 @@
     els.bannerSetupBtn.addEventListener('click', openSettingsModal);
 
     // Period & Month/Year navigation
+    els.togglePeriodModeBtn.addEventListener('click', () => {
+      state.periodMenuOpen = !state.periodMenuOpen;
+      syncPeriodControls();
+    });
     for (const btn of els.periodModeBtns) {
       btn.addEventListener('click', () => {
         state.periodMode = btn.dataset.periodMode || 'month';
+        state.periodMenuOpen = false;
         state.filterCategory = 'all';
         state.filterTag = 'all';
         renderApp();
@@ -4216,6 +4334,10 @@
     els.clearWalletFilterBtn.addEventListener('click', () => {
       state.filterWallet = 'all';
       renderApp();
+    });
+    els.toggleFilterDrawerBtn.addEventListener('click', () => {
+      state.filterDrawerOpen = !state.filterDrawerOpen;
+      syncFilterDrawerUI();
     });
 
     // Dashboard Type Toggle
@@ -4429,6 +4551,7 @@
       syncQuickDateButtons();
       els.txDialogTitle.textContent = 'จดซ้ำรายการ (ใหม่)';
       els.txSubmitBtn.textContent = 'บันทึกรายการใหม่';
+      els.txEditActionsRow.hidden = true;
       els.txDuplicateBtn.hidden = true;
       els.txDeleteBtn.hidden = true;
       showToast('คัดลอกข้อมูลเป็นรายการวันนี้แล้ว กดบันทึกได้เลย');
