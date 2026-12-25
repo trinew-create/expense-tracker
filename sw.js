@@ -1,4 +1,4 @@
-const CACHE_NAME = 'expense-tracker-shell-v16';
+const CACHE_NAME = 'expense-tracker-shell-v17';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
@@ -41,22 +41,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // สำหรับไฟล์ใน App Shell (same-origin): Stale-While-Revalidate
+  // สำหรับไฟล์ใน App Shell (same-origin): Network-First with Cache Fallback
   if (url.origin === self.location.origin) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        const networkFetch = fetch(request)
-          .then((response) => {
-            if (response && response.ok && response.type === 'basic') {
-              const copy = response.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-            }
-            return response;
-          })
-          .catch(() => cached);
-
-        return cached || networkFetch;
-      })
+      fetch(request)
+        .then((response) => {
+          if (response && response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request))
     );
   }
 });

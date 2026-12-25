@@ -237,7 +237,7 @@
               <span class="text-[11px] font-semibold text-muted">⚡ จดด่วน</span>
               <span class="text-[10px] text-muted">แตะเพื่อใส่ยอดแล้วบันทึกเลย</span>
             </div>
-            <div id="quickAddRow" class="chip-scroller"></div>
+            <div id="quickAddRow" class="flex flex-wrap gap-1.5"></div>
           </section>
 
           <!-- Due Recurring Reminders -->
@@ -672,25 +672,7 @@
     <div id="toast" role="status" aria-live="polite" hidden class="toast-pill rounded-2xl bg-slate-900/95 px-4 py-2.5 text-sm font-medium text-white shadow-lg backdrop-blur-sm"></div>
   </div>
 
-  <!-- Floating Action Button (+) -->
-  <div class="fab-layer">
-    <div class="fab-inner">
-      <button
-        id="fabAddBtn"
-        type="button"
-        class="fab-btn inline-flex items-center justify-center"
-        aria-label="เพิ่มรายการรายรับหรือรายจ่ายใหม่"
-        title="จดรายการใหม่"
-      >
-        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="12" y1="5" x2="12" y2="19"/>
-          <line x1="5" y1="12" x2="19" y2="12"/>
-        </svg>
-      </button>
-    </div>
-  </div>
-
-  <!-- Fixed 4-Tab Bottom Navigation Bar -->
+  <!-- Fixed Bottom Navigation Bar with Integrated Center (+) -->
   <nav aria-label="เมนูหลัก" class="bottom-nav-layer">
     <div class="bottom-nav-bar" role="tablist" aria-label="สลับหน้าจอหลัก">
       <button id="tabHistory" type="button" role="tab" aria-selected="true" tabindex="0" class="bottom-nav-tab">
@@ -701,9 +683,21 @@
         <span class="text-lg leading-none" aria-hidden="true">📊</span>
         <span>แดชบอร์ด</span>
       </button>
+      <button
+        id="fabAddBtn"
+        type="button"
+        class="nav-add-btn"
+        aria-label="เพิ่มรายการรายรับหรือรายจ่ายใหม่"
+        title="จดรายการใหม่"
+      >
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
       <button id="tabWallets" type="button" role="tab" aria-selected="false" tabindex="-1" class="bottom-nav-tab">
         <span class="text-lg leading-none" aria-hidden="true">👛</span>
-        <span>กระเป๋า/งบ</span>
+        <span>กระเป๋า</span>
       </button>
       <button id="tabManage" type="button" role="tab" aria-selected="false" tabindex="-1" class="bottom-nav-tab">
         <span class="text-lg leading-none" aria-hidden="true">⚙️</span>
@@ -797,14 +791,14 @@
             >
           </div>
           <p id="txAmountCalcPreview" class="mt-1 text-xs font-semibold text-[var(--accent)] tabular-nums" hidden></p>
-          <div id="quickAmountRow" class="chip-scroller mt-2" role="group" aria-label="ปุ่มเพิ่มจำนวนเงินด่วน">
-            <button type="button" data-add-amount="20" class="rounded-xl border surface-subtle px-3.5 py-2 text-sm font-semibold text-main min-h-[42px] tabular-nums">+20</button>
-            <button type="button" data-add-amount="50" class="rounded-xl border surface-subtle px-3.5 py-2 text-sm font-semibold text-main min-h-[42px] tabular-nums">+50</button>
-            <button type="button" data-add-amount="100" class="rounded-xl border surface-subtle px-3.5 py-2 text-sm font-semibold text-main min-h-[42px] tabular-nums">+100</button>
-            <button type="button" data-add-amount="500" class="rounded-xl border surface-subtle px-3.5 py-2 text-sm font-semibold text-main min-h-[42px] tabular-nums">+500</button>
-            <button type="button" data-add-amount="1000" class="rounded-xl border surface-subtle px-3.5 py-2 text-sm font-semibold text-main min-h-[42px] tabular-nums">+1,000</button>
-            <button type="button" id="toggleCalcOpsBtn" aria-expanded="false" class="rounded-xl border surface-subtle px-3 py-2 text-xs font-semibold text-main min-h-[42px] whitespace-nowrap">🧮 คำนวณ</button>
-            <button type="button" data-clear-amount="true" class="rounded-xl border border-rose-300/60 bg-rose-500/10 px-3.5 py-2 text-sm font-semibold text-rose-500 min-h-[42px]">ล้าง</button>
+          <div id="quickAmountRow" class="flex flex-wrap gap-1.5 mt-2" role="group" aria-label="ปุ่มเพิ่มจำนวนเงินด่วน">
+            <button type="button" data-add-amount="20" class="rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[40px] tabular-nums">+20</button>
+            <button type="button" data-add-amount="50" class="rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[40px] tabular-nums">+50</button>
+            <button type="button" data-add-amount="100" class="rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[40px] tabular-nums">+100</button>
+            <button type="button" data-add-amount="500" class="rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[40px] tabular-nums">+500</button>
+            <button type="button" data-add-amount="1000" class="rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[40px] tabular-nums">+1,000</button>
+            <button type="button" id="toggleCalcOpsBtn" aria-expanded="false" class="rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[40px] whitespace-nowrap">🧮 คำนวณ</button>
+            <button type="button" data-clear-amount="true" class="rounded-xl border border-rose-300/60 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-500 min-h-[40px]">ล้าง</button>
           </div>
           <div id="calcOpsRow" hidden class="grid grid-cols-5 gap-1.5 mt-2" role="group" aria-label="ปุ่มเครื่องคิดเลข">
             <button type="button" data-calc-op="+" class="rounded-xl border surface-subtle py-2 text-base font-bold text-main min-h-[44px]">+</button>
