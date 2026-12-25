@@ -81,12 +81,12 @@
       </section>
 
       <!-- Period Mode & Date Picker Bar -->
-      <section id="monthPickerBar" aria-label="เลือกช่วงเวลา" class="rounded-2xl surface-card p-1.5 border shadow-xs space-y-1.5">
-        <div id="monthNavRow" class="flex items-center justify-between gap-1">
+      <section id="monthPickerBar" aria-label="เลือกช่วงเวลา" class="rounded-2xl surface-card p-2 border shadow-xs space-y-2">
+        <div id="monthNavRow" class="flex items-center justify-between gap-2">
           <button
             id="prevMonthBtn"
             type="button"
-            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted hover:opacity-80"
+            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted hover:opacity-80"
             aria-label="ช่วงก่อนหน้า"
           >
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -94,44 +94,26 @@
             </svg>
           </button>
 
-          <div class="flex items-center justify-center gap-1 flex-1 min-w-0">
+          <div class="flex items-center justify-center gap-1.5 flex-1 min-w-0">
             <label for="monthSelect" class="visually-hidden">เลือกเดือน</label>
             <select
               id="monthSelect"
-              class="min-w-0 max-w-full truncate appearance-none bg-transparent font-semibold text-sm text-main text-center rounded-lg px-1 py-1 cursor-pointer min-h-[38px]"
+              class="min-w-0 max-w-full truncate appearance-none bg-transparent font-bold text-base text-main text-center rounded-xl px-2 py-1.5 cursor-pointer min-h-[44px]"
             ></select>
 
             <label for="yearSelect" class="visually-hidden">เลือกปี</label>
             <select
               id="yearSelect"
-              class="shrink-0 appearance-none bg-transparent font-semibold text-sm text-main text-center rounded-lg px-1 py-1 cursor-pointer min-h-[38px]"
+              class="shrink-0 appearance-none bg-transparent font-bold text-base text-main text-center rounded-xl px-2 py-1.5 cursor-pointer min-h-[44px]"
             ></select>
 
-            <span id="allTimeLabel" hidden class="text-xs font-semibold text-muted py-1.5 truncate">แสดงทั้งหมด</span>
-
-            <button
-              id="todayMonthBtn"
-              type="button"
-              hidden
-              class="shrink-0 whitespace-nowrap rounded-lg surface-subtle border px-2 py-1 text-[11px] font-semibold text-main min-h-[32px]"
-            >
-              เดือนนี้
-            </button>
+            <span id="allTimeLabel" hidden class="text-sm font-bold text-main py-2 truncate">แสดงทั้งหมด</span>
           </div>
-
-          <button
-            id="togglePeriodModeBtn"
-            type="button"
-            aria-expanded="false"
-            class="shrink-0 whitespace-nowrap rounded-xl surface-subtle border px-2 py-1 text-[11px] font-semibold text-main min-h-[34px]"
-          >
-            รายเดือน ▾
-          </button>
 
           <button
             id="nextMonthBtn"
             type="button"
-            class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-muted hover:opacity-80"
+            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted hover:opacity-80"
             aria-label="ช่วงถัดไป"
           >
             <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -140,11 +122,31 @@
           </button>
         </div>
 
-        <div id="periodModeGroup" hidden class="grid grid-cols-4 gap-1 rounded-xl surface-pill p-0.5" role="group" aria-label="โหมดช่วงเวลา">
-          <button type="button" data-period-mode="month" class="period-mode-btn rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate" aria-pressed="true">รายเดือน</button>
-          <button type="button" data-period-mode="year" class="period-mode-btn rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate" aria-pressed="false">ทั้งปี</button>
-          <button type="button" data-period-mode="all" class="period-mode-btn rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate" aria-pressed="false">ทั้งหมด</button>
-          <button type="button" data-period-mode="custom" class="period-mode-btn rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate" aria-pressed="false">กำหนดเอง</button>
+        <div class="flex items-center justify-center gap-2">
+          <button
+            id="togglePeriodModeBtn"
+            type="button"
+            aria-expanded="false"
+            class="shrink-0 whitespace-nowrap rounded-xl surface-subtle border px-3 py-1.5 text-xs font-semibold text-main min-h-[40px]"
+          >
+            รายเดือน ▾
+          </button>
+
+          <button
+            id="todayMonthBtn"
+            type="button"
+            hidden
+            class="shrink-0 whitespace-nowrap rounded-xl surface-subtle border px-3 py-1.5 text-xs font-semibold text-main min-h-[40px]"
+          >
+            เดือนนี้
+          </button>
+        </div>
+
+        <div id="periodModeGroup" hidden class="grid grid-cols-4 gap-1 rounded-xl surface-pill p-1" role="group" aria-label="โหมดช่วงเวลา">
+          <button type="button" data-period-mode="month" class="period-mode-btn rounded-lg py-2 text-xs font-semibold min-h-[42px] truncate" aria-pressed="true">รายเดือน</button>
+          <button type="button" data-period-mode="year" class="period-mode-btn rounded-lg py-2 text-xs font-semibold min-h-[42px] truncate" aria-pressed="false">ทั้งปี</button>
+          <button type="button" data-period-mode="all" class="period-mode-btn rounded-lg py-2 text-xs font-semibold min-h-[42px] truncate" aria-pressed="false">ทั้งหมด</button>
+          <button type="button" data-period-mode="custom" class="period-mode-btn rounded-lg py-2 text-xs font-semibold min-h-[42px] truncate" aria-pressed="false">กำหนดเอง</button>
         </div>
 
         <div id="customRangeRow" hidden class="grid grid-cols-2 gap-1.5 pt-0.5">
@@ -284,27 +286,27 @@
                 id="toggleFilterDrawerBtn"
                 type="button"
                 aria-expanded="false"
-                class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-2xl border surface-card px-3 text-xs font-semibold text-main min-h-[48px]"
+                class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-2xl border surface-card px-3.5 text-sm font-semibold text-main min-h-[48px]"
               >
                 <span>ตัวกรอง</span>
                 <span id="filterActiveCount" hidden class="rounded-full btn-accent px-1.5 py-0.5 text-[10px] leading-none tabular-nums">0</span>
               </button>
             </div>
 
-            <div id="filterDrawer" hidden class="rounded-2xl border surface-card p-3 space-y-2.5 shadow-xs">
+            <div id="filterDrawer" hidden class="rounded-2xl border surface-card p-3 space-y-3 shadow-xs">
               <div class="inline-flex rounded-2xl surface-pill p-1 w-full" role="group" aria-label="ตัวกรองประเภท">
-                <button type="button" data-filter="all" class="filter-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[38px]" aria-pressed="true">ทั้งหมด</button>
-                <button type="button" data-filter="expense" class="filter-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[38px]" aria-pressed="false">รายจ่าย</button>
-                <button type="button" data-filter="income" class="filter-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[38px]" aria-pressed="false">รายรับ</button>
-                <button type="button" data-filter="transfer" class="filter-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[38px]" aria-pressed="false">โอนย้าย</button>
+                <button type="button" data-filter="all" class="filter-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px]" aria-pressed="true">ทั้งหมด</button>
+                <button type="button" data-filter="expense" class="filter-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px]" aria-pressed="false">รายจ่าย</button>
+                <button type="button" data-filter="income" class="filter-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px]" aria-pressed="false">รายรับ</button>
+                <button type="button" data-filter="transfer" class="filter-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px]" aria-pressed="false">โอนย้าย</button>
               </div>
 
-              <div id="txSortGroup" class="flex items-center justify-between gap-1.5" role="group" aria-label="เรียงลำดับรายการ">
-                <span class="text-[11px] font-semibold text-muted shrink-0">เรียงตาม:</span>
-                <div class="inline-flex flex-1 rounded-xl surface-pill p-0.5 gap-0.5 min-w-0">
-                  <button type="button" data-sort="latest" class="sort-btn flex-1 rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate" aria-pressed="true">ล่าสุด</button>
-                  <button type="button" data-sort="amount_desc" class="sort-btn flex-1 rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate" aria-pressed="false">แพงสุด</button>
-                  <button type="button" data-sort="amount_asc" class="sort-btn flex-1 rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate" aria-pressed="false">ถูกสุด</button>
+              <div id="txSortGroup" class="flex items-center justify-between gap-2" role="group" aria-label="เรียงลำดับรายการ">
+                <span class="text-xs font-semibold text-muted shrink-0">เรียงตาม:</span>
+                <div class="inline-flex flex-1 rounded-xl surface-pill p-1 gap-1 min-w-0">
+                  <button type="button" data-sort="latest" class="sort-btn flex-1 rounded-lg py-2 text-xs font-semibold min-h-[42px] truncate" aria-pressed="true">ล่าสุด</button>
+                  <button type="button" data-sort="amount_desc" class="sort-btn flex-1 rounded-lg py-2 text-xs font-semibold min-h-[42px] truncate" aria-pressed="false">แพงสุด</button>
+                  <button type="button" data-sort="amount_asc" class="sort-btn flex-1 rounded-lg py-2 text-xs font-semibold min-h-[42px] truncate" aria-pressed="false">ถูกสุด</button>
                 </div>
               </div>
 
@@ -314,7 +316,7 @@
 
             <div id="walletFilterBadge" hidden class="flex items-center justify-between gap-2 rounded-xl surface-card border px-3 py-2 text-xs">
               <span id="walletFilterText" class="font-semibold text-main truncate"></span>
-              <button id="clearWalletFilterBtn" type="button" class="text-xs font-semibold text-rose-500 hover:underline shrink-0">แสดงทุกกระเป๋า</button>
+              <button id="clearWalletFilterBtn" type="button" class="shrink-0 rounded-xl border border-rose-300/60 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-500 min-h-[38px]">แสดงทุกกระเป๋า</button>
             </div>
           </section>
 
@@ -322,7 +324,7 @@
           <section id="filteredSummaryCard" hidden aria-label="สรุปผลลัพธ์ที่กรอง" class="rounded-2xl border surface-card p-3 shadow-xs space-y-2">
             <div class="flex items-center justify-between gap-2">
               <p id="filteredSummaryTitle" class="text-xs font-bold text-main truncate">ผลลัพธ์ที่กรอง (0 รายการ)</p>
-              <button id="clearAllFiltersBtn" type="button" class="shrink-0 text-xs font-semibold text-rose-500 hover:underline">ล้างตัวกรอง</button>
+              <button id="clearAllFiltersBtn" type="button" class="shrink-0 rounded-xl border border-rose-300/60 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-500 min-h-[38px]">ล้างตัวกรอง</button>
             </div>
             <div class="grid grid-cols-3 gap-1.5">
               <div class="min-w-0 rounded-xl surface-subtle border p-2">
@@ -359,8 +361,8 @@
       <div id="panelDashboard" role="tabpanel" aria-labelledby="tabDashboard" hidden>
         <div class="space-y-4">
           <div id="dashTypeToggle" class="inline-flex rounded-2xl surface-pill p-1 w-full" role="group" aria-label="ประเภทข้อมูลแดชบอร์ด">
-            <button type="button" data-dash-type="expense" class="dash-type-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[40px]" aria-pressed="true">รายจ่ายตามหมวด</button>
-            <button type="button" data-dash-type="income" class="dash-type-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[40px]" aria-pressed="false">รายรับตามหมวด</button>
+            <button type="button" data-dash-type="expense" class="dash-type-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px]" aria-pressed="true">รายจ่ายตามหมวด</button>
+            <button type="button" data-dash-type="income" class="dash-type-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px]" aria-pressed="false">รายรับตามหมวด</button>
           </div>
 
           <section id="dashChartCard" aria-label="กราฟสัดส่วนตามหมวดหมู่" class="rounded-3xl border surface-card p-5 shadow-xs space-y-4">
@@ -466,9 +468,9 @@
       <div id="panelWallets" role="tabpanel" aria-labelledby="tabWallets" hidden>
         <div class="space-y-4">
           <div id="walletsSubtabGroup" class="inline-flex rounded-2xl surface-pill p-1 w-full" role="group" aria-label="สลับมุมมองกระเป๋าและวางแผน">
-            <button type="button" data-wallet-subtab="wallets" class="wallet-subtab-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[40px] truncate" aria-pressed="true">กระเป๋า/งบ</button>
-            <button type="button" data-wallet-subtab="goals" class="wallet-subtab-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[40px] truncate" aria-pressed="false">เป้าหมายออม</button>
-            <button type="button" data-wallet-subtab="debts" class="wallet-subtab-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[40px] truncate" aria-pressed="false">ยอดแชร์</button>
+            <button type="button" data-wallet-subtab="wallets" class="wallet-subtab-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px] truncate" aria-pressed="true">กระเป๋า/งบ</button>
+            <button type="button" data-wallet-subtab="goals" class="wallet-subtab-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px] truncate" aria-pressed="false">เป้าหมายออม</button>
+            <button type="button" data-wallet-subtab="debts" class="wallet-subtab-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px] truncate" aria-pressed="false">ยอดแชร์</button>
           </div>
 
           <div id="subpanelWallets" class="space-y-4">
@@ -479,9 +481,9 @@
                 <p class="text-xs font-medium text-muted">ยอดรวมทุกกระเป๋าเงิน</p>
                 <p id="walletTotalAssets" class="text-xl sm:text-2xl font-bold text-main tabular-nums truncate">฿0.00</p>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button id="quickTransferBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl border surface-subtle px-2.5 py-2 text-xs font-semibold text-main min-h-[40px]">⇄ โอนเงิน</button>
-                <button id="addWalletBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-2.5 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่มกระเป๋า</button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="quickTransferBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl border surface-subtle px-3 py-2 text-xs font-semibold text-main min-h-[44px]">⇄ โอนเงิน</button>
+                <button id="addWalletBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[44px]">+ เพิ่มกระเป๋า</button>
               </div>
             </div>
 
@@ -495,7 +497,7 @@
                 <h2 class="text-sm font-bold text-main">คุมงบประมาณรายเดือน</h2>
                 <p id="budgetMonthSubtitle" class="text-xs text-muted truncate">ตั้งเป้ารายจ่ายและเตือนอัตโนมัติ</p>
               </div>
-              <button id="editBudgetsBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">ตั้งค่างบ</button>
+              <button id="editBudgetsBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3.5 py-2 text-xs font-semibold min-h-[44px]">ตั้งค่างบ</button>
             </div>
 
             <!-- Overall Budget Progress -->
@@ -518,7 +520,7 @@
                     <span id="goalsOverallPct" class="rounded-full surface-subtle border px-2 py-0.5 text-[11px] font-semibold text-[var(--accent)] tabular-nums">0%</span>
                   </div>
                 </div>
-                <button id="addGoalBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่มเป้า</button>
+                <button id="addGoalBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3.5 py-2 text-xs font-semibold min-h-[44px]">+ เพิ่มเป้า</button>
               </div>
 
               <div id="goalsList" class="space-y-2.5"></div>
@@ -539,7 +541,7 @@
                   <h2 class="text-sm font-bold text-main">ยอดแชร์ / ค้างจ่าย</h2>
                   <p class="text-[11px] text-muted truncate">จดติดตามแยกจากยอดกระเป๋าเงินหลัก</p>
                 </div>
-                <button id="addDebtBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่มรายการ</button>
+                <button id="addDebtBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3.5 py-2 text-xs font-semibold min-h-[44px]">+ เพิ่มรายการ</button>
               </div>
 
               <div class="grid grid-cols-2 gap-2.5">
@@ -553,9 +555,9 @@
                 </div>
               </div>
 
-              <div id="debtFilterGroup" class="inline-flex rounded-xl surface-pill p-0.5 w-full" role="group" aria-label="กรองสถานะยอดแชร์">
-                <button type="button" data-debt-filter="open" class="debt-filter-btn flex-1 rounded-lg py-1.5 text-xs font-semibold min-h-[36px]" aria-pressed="true">ค้างอยู่</button>
-                <button type="button" data-debt-filter="all" class="debt-filter-btn flex-1 rounded-lg py-1.5 text-xs font-semibold min-h-[36px]" aria-pressed="false">ทั้งหมด</button>
+              <div id="debtFilterGroup" class="inline-flex rounded-xl surface-pill p-1 w-full" role="group" aria-label="กรองสถานะยอดแชร์">
+                <button type="button" data-debt-filter="open" class="debt-filter-btn flex-1 rounded-lg py-2 text-xs font-semibold min-h-[42px]" aria-pressed="true">ค้างอยู่</button>
+                <button type="button" data-debt-filter="all" class="debt-filter-btn flex-1 rounded-lg py-2 text-xs font-semibold min-h-[42px]" aria-pressed="false">ทั้งหมด</button>
               </div>
 
               <div id="debtsList" class="space-y-2.5"></div>
@@ -585,9 +587,9 @@
             <div class="space-y-2">
               <p class="text-xs font-semibold text-muted">โหมดการแสดงผล</p>
               <div id="themeModeGroup" class="inline-flex rounded-2xl surface-pill p-1 w-full" role="group" aria-label="โหมดสี">
-                <button type="button" data-theme-mode="light dark" class="theme-mode-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[40px]" aria-pressed="true">ตามระบบ</button>
-                <button type="button" data-theme-mode="light" class="theme-mode-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[40px]" aria-pressed="false">☀️ สว่าง</button>
-                <button type="button" data-theme-mode="dark" class="theme-mode-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[40px]" aria-pressed="false">🌙 มืด</button>
+                <button type="button" data-theme-mode="light dark" class="theme-mode-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px]" aria-pressed="true">ตามระบบ</button>
+                <button type="button" data-theme-mode="light" class="theme-mode-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px]" aria-pressed="false">☀️ สว่าง</button>
+                <button type="button" data-theme-mode="dark" class="theme-mode-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px]" aria-pressed="false">🌙 มืด</button>
               </div>
             </div>
 
@@ -621,7 +623,7 @@
                 <h2 class="text-sm font-bold text-main">รายการประจำรายเดือน</h2>
                 <p class="text-xs text-muted truncate">แจ้งเตือนตามวันที่และใช้เป็น Template จดไว</p>
               </div>
-              <button id="addRecurringBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่ม</button>
+              <button id="addRecurringBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3.5 py-2 text-xs font-semibold min-h-[44px]">+ เพิ่ม</button>
             </div>
             <div id="recurringManageList" class="space-y-2"></div>
           </section>
@@ -633,7 +635,7 @@
                 <h2 class="text-sm font-bold text-main">หมวดหมู่ที่เพิ่มเอง</h2>
                 <p class="text-xs text-muted truncate">เพิ่มหมวดหลักเฉพาะตัวนอกเหนือจากหมวดมาตรฐาน</p>
               </div>
-              <button id="addCustomCatBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่มหมวด</button>
+              <button id="addCustomCatBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3.5 py-2 text-xs font-semibold min-h-[44px]">+ เพิ่มหมวด</button>
             </div>
             <div id="customCatList" class="space-y-2"></div>
           </section>
@@ -645,7 +647,7 @@
                 <h2 class="text-sm font-bold text-main">หมวดย่อยที่เพิ่มเอง</h2>
                 <p class="text-xs text-muted truncate">เพิ่มหมวดย่อยภายใต้หมวดหลักที่ต้องการ</p>
               </div>
-              <button id="addCustomSubcatBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3 py-2 text-xs font-semibold min-h-[40px]">+ เพิ่มหมวดย่อย</button>
+              <button id="addCustomSubcatBtn" type="button" class="shrink-0 whitespace-nowrap rounded-xl btn-accent px-3.5 py-2 text-xs font-semibold min-h-[44px]">+ เพิ่มหมวดย่อย</button>
             </div>
             <div id="customSubcatList" class="space-y-2"></div>
           </section>
@@ -656,7 +658,7 @@
               <h2 class="text-sm font-bold text-main">เชื่อมต่อ Google Sheets &amp; PIN</h2>
               <p id="manageConnSummary" class="text-xs text-muted truncate mt-0.5">ตรวจสอบ URL, รหัส PIN และล้างแคช</p>
             </div>
-            <button id="settingsBtn" type="button" class="shrink-0 rounded-xl border surface-subtle px-3.5 py-2 text-xs font-semibold text-main min-h-[42px]">
+            <button id="settingsBtn" type="button" class="shrink-0 rounded-xl border surface-subtle px-4 py-2 text-xs font-semibold text-main min-h-[44px]">
               ตั้งค่า
             </button>
           </section>
@@ -722,7 +724,7 @@
         <button
           id="closeTxDialogBtn"
           type="button"
-          class="inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted hover:opacity-80"
+          class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-muted hover:opacity-80"
           aria-label="ปิดหน้าต่าง"
         >
           <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -743,7 +745,7 @@
 
           <div>
             <input type="radio" id="typeExpense" name="type" value="expense" class="visually-hidden radio-card-input type-radio-expense" checked>
-            <label for="typeExpense" class="radio-card-label flex min-h-[42px] cursor-pointer items-center justify-center gap-1 rounded-xl text-xs font-semibold text-muted transition">
+            <label for="typeExpense" class="radio-card-label flex min-h-[46px] cursor-pointer items-center justify-center gap-1 rounded-xl text-sm font-semibold text-muted transition">
               <span aria-hidden="true">↑</span>
               <span>รายจ่าย</span>
             </label>
@@ -751,7 +753,7 @@
 
           <div>
             <input type="radio" id="typeIncome" name="type" value="income" class="visually-hidden radio-card-input type-radio-income">
-            <label for="typeIncome" class="radio-card-label flex min-h-[42px] cursor-pointer items-center justify-center gap-1 rounded-xl text-xs font-semibold text-muted transition">
+            <label for="typeIncome" class="radio-card-label flex min-h-[46px] cursor-pointer items-center justify-center gap-1 rounded-xl text-sm font-semibold text-muted transition">
               <span aria-hidden="true">↓</span>
               <span>รายรับ</span>
             </label>
@@ -759,7 +761,7 @@
 
           <div>
             <input type="radio" id="typeTransfer" name="type" value="transfer" class="visually-hidden radio-card-input type-radio-transfer">
-            <label for="typeTransfer" class="radio-card-label flex min-h-[42px] cursor-pointer items-center justify-center gap-1 rounded-xl text-xs font-semibold text-muted transition">
+            <label for="typeTransfer" class="radio-card-label flex min-h-[46px] cursor-pointer items-center justify-center gap-1 rounded-xl text-sm font-semibold text-muted transition">
               <span aria-hidden="true">⇄</span>
               <span>โอนย้าย</span>
             </label>
@@ -795,18 +797,21 @@
             >
           </div>
           <p id="txAmountCalcPreview" class="mt-1 text-xs font-semibold text-[var(--accent)] tabular-nums" hidden></p>
-          <div id="quickAmountRow" class="chip-scroller mt-2" role="group" aria-label="ปุ่มเครื่องคิดเลขและเพิ่มจำนวนเงินด่วน">
-            <button type="button" data-calc-op="+" class="rounded-xl border surface-subtle px-3 py-1.5 text-sm font-bold text-main min-h-[36px]">+</button>
-            <button type="button" data-calc-op="-" class="rounded-xl border surface-subtle px-3 py-1.5 text-sm font-bold text-main min-h-[36px]">−</button>
-            <button type="button" data-calc-op="*" class="rounded-xl border surface-subtle px-3 py-1.5 text-sm font-bold text-main min-h-[36px]">×</button>
-            <button type="button" data-calc-op="/" class="rounded-xl border surface-subtle px-3 py-1.5 text-sm font-bold text-main min-h-[36px]">÷</button>
-            <button type="button" data-calc-eval="true" class="rounded-xl btn-accent px-3 py-1.5 text-sm font-bold min-h-[36px]">=</button>
-            <button type="button" data-add-amount="20" class="rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[36px] tabular-nums">+20</button>
-            <button type="button" data-add-amount="50" class="rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[36px] tabular-nums">+50</button>
-            <button type="button" data-add-amount="100" class="rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[36px] tabular-nums">+100</button>
-            <button type="button" data-add-amount="500" class="rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[36px] tabular-nums">+500</button>
-            <button type="button" data-add-amount="1000" class="rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[36px] tabular-nums">+1,000</button>
-            <button type="button" data-clear-amount="true" class="rounded-xl border border-rose-300/60 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-500 min-h-[36px]">ล้าง</button>
+          <div id="quickAmountRow" class="chip-scroller mt-2" role="group" aria-label="ปุ่มเพิ่มจำนวนเงินด่วน">
+            <button type="button" data-add-amount="20" class="rounded-xl border surface-subtle px-3.5 py-2 text-sm font-semibold text-main min-h-[42px] tabular-nums">+20</button>
+            <button type="button" data-add-amount="50" class="rounded-xl border surface-subtle px-3.5 py-2 text-sm font-semibold text-main min-h-[42px] tabular-nums">+50</button>
+            <button type="button" data-add-amount="100" class="rounded-xl border surface-subtle px-3.5 py-2 text-sm font-semibold text-main min-h-[42px] tabular-nums">+100</button>
+            <button type="button" data-add-amount="500" class="rounded-xl border surface-subtle px-3.5 py-2 text-sm font-semibold text-main min-h-[42px] tabular-nums">+500</button>
+            <button type="button" data-add-amount="1000" class="rounded-xl border surface-subtle px-3.5 py-2 text-sm font-semibold text-main min-h-[42px] tabular-nums">+1,000</button>
+            <button type="button" id="toggleCalcOpsBtn" aria-expanded="false" class="rounded-xl border surface-subtle px-3 py-2 text-xs font-semibold text-main min-h-[42px] whitespace-nowrap">🧮 คำนวณ</button>
+            <button type="button" data-clear-amount="true" class="rounded-xl border border-rose-300/60 bg-rose-500/10 px-3.5 py-2 text-sm font-semibold text-rose-500 min-h-[42px]">ล้าง</button>
+          </div>
+          <div id="calcOpsRow" hidden class="grid grid-cols-5 gap-1.5 mt-2" role="group" aria-label="ปุ่มเครื่องคิดเลข">
+            <button type="button" data-calc-op="+" class="rounded-xl border surface-subtle py-2 text-base font-bold text-main min-h-[44px]">+</button>
+            <button type="button" data-calc-op="-" class="rounded-xl border surface-subtle py-2 text-base font-bold text-main min-h-[44px]">−</button>
+            <button type="button" data-calc-op="*" class="rounded-xl border surface-subtle py-2 text-base font-bold text-main min-h-[44px]">×</button>
+            <button type="button" data-calc-op="/" class="rounded-xl border surface-subtle py-2 text-base font-bold text-main min-h-[44px]">÷</button>
+            <button type="button" data-calc-eval="true" class="rounded-xl btn-accent py-2 text-base font-bold min-h-[44px]">=</button>
           </div>
           <p id="txAmountError" class="mt-1 text-xs font-medium text-rose-500" role="alert" hidden></p>
         </div>
@@ -816,8 +821,8 @@
           <legend class="block text-sm font-semibold text-main mb-2">
             หมวดหมู่ <span class="text-rose-500" aria-hidden="true">*</span>
           </legend>
-          <div class="max-h-[188px] overflow-y-auto overflow-x-hidden p-0.5 overscroll-contain">
-            <div id="categoryGrid" class="grid grid-cols-4 gap-1.5 sm:gap-2"></div>
+          <div class="max-h-[224px] overflow-y-auto overflow-x-hidden p-0.5 overscroll-contain">
+            <div id="categoryGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
           </div>
           <div id="txSubcategoryWrap" class="mt-2.5 min-w-0" hidden>
             <p class="text-xs font-semibold text-muted mb-1">หมวดย่อย <span class="font-normal">(ไม่บังคับ)</span></p>
@@ -872,9 +877,9 @@
               <label for="txDate" class="block text-sm font-semibold text-main">
                 วันที่ <span class="text-rose-500" aria-hidden="true">*</span>
               </label>
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="dateTodayBtn" class="rounded-lg border surface-subtle px-2.5 py-1 text-xs font-semibold text-main min-h-[32px]">วันนี้</button>
-                <button type="button" id="dateYesterdayBtn" class="rounded-lg border surface-subtle px-2.5 py-1 text-xs font-semibold text-main min-h-[32px]">เมื่อวาน</button>
+              <div class="flex items-center gap-2">
+                <button type="button" id="dateTodayBtn" class="rounded-xl border surface-subtle px-3.5 py-1.5 text-xs font-semibold text-main min-h-[40px]">วันนี้</button>
+                <button type="button" id="dateYesterdayBtn" class="rounded-xl border surface-subtle px-3.5 py-1.5 text-xs font-semibold text-main min-h-[40px]">เมื่อวาน</button>
               </div>
             </div>
             <input
@@ -895,7 +900,7 @@
         <button
           id="txSubmitBtn"
           type="submit"
-          class="w-full min-h-[50px] rounded-2xl btn-accent px-4 py-3 text-base font-semibold shadow-sm disabled:opacity-60"
+          class="w-full min-h-[54px] rounded-2xl btn-accent px-4 py-3 text-base font-semibold shadow-sm disabled:opacity-60"
         >
           บันทึกรายการ
         </button>
@@ -905,7 +910,7 @@
             id="txDuplicateBtn"
             type="button"
             hidden
-            class="w-full min-h-[44px] rounded-2xl border surface-subtle px-3 py-2 text-xs font-semibold text-main"
+            class="w-full min-h-[46px] rounded-2xl border surface-subtle px-3 py-2 text-sm font-semibold text-main"
           >
             📋 จดซ้ำวันนี้
           </button>
@@ -914,7 +919,7 @@
             id="txDeleteBtn"
             type="button"
             hidden
-            class="w-full min-h-[44px] rounded-2xl border border-rose-300/60 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-500"
+            class="w-full min-h-[46px] rounded-2xl border border-rose-300/60 bg-rose-500/10 px-3 py-2 text-sm font-semibold text-rose-500"
           >
             🗑️ ลบรายการนี้
           </button>

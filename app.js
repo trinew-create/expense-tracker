@@ -334,6 +334,8 @@
     txAmount: document.getElementById('txAmount'),
     txAmountCalcPreview: document.getElementById('txAmountCalcPreview'),
     quickAmountRow: document.getElementById('quickAmountRow'),
+    toggleCalcOpsBtn: document.getElementById('toggleCalcOpsBtn'),
+    calcOpsRow: document.getElementById('calcOpsRow'),
     txAmountError: document.getElementById('txAmountError'),
     txAccountLabel: document.getElementById('txAccountLabel'),
     txAccount: document.getElementById('txAccount'),
@@ -1091,8 +1093,8 @@
       const active = (btn.dataset.periodMode || 'month') === mode;
       btn.setAttribute('aria-pressed', String(active));
       btn.className = active
-        ? 'period-mode-btn rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate surface-card shadow-xs text-main'
-        : 'period-mode-btn rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate text-muted';
+        ? 'period-mode-btn rounded-lg py-2 text-xs font-semibold min-h-[42px] truncate surface-card shadow-xs text-main'
+        : 'period-mode-btn rounded-lg py-2 text-xs font-semibold min-h-[42px] truncate text-muted';
     }
 
     const modeLabels = {
@@ -1661,8 +1663,8 @@
       btn.type = 'button';
       btn.setAttribute('aria-pressed', String(active));
       btn.className = active
-        ? 'rounded-xl btn-accent px-3 py-1.5 text-xs font-semibold min-h-[34px] shadow-xs whitespace-nowrap'
-        : 'rounded-xl border surface-card px-3 py-1.5 text-xs font-semibold text-main min-h-[34px] whitespace-nowrap';
+        ? 'rounded-xl btn-accent px-3.5 py-2 text-xs font-semibold min-h-[42px] shadow-xs whitespace-nowrap'
+        : 'rounded-xl border surface-card px-3.5 py-2 text-xs font-semibold text-main min-h-[42px] whitespace-nowrap';
       btn.textContent = label;
       btn.addEventListener('click', () => {
         state.filterTag = state.filterTag === val && val !== 'all' ? 'all' : val;
@@ -1683,8 +1685,8 @@
       const active = (btn.dataset.sort || 'latest') === state.sortOrder;
       btn.setAttribute('aria-pressed', String(active));
       btn.className = active
-        ? 'sort-btn flex-1 rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate surface-card shadow-xs text-main'
-        : 'sort-btn flex-1 rounded-lg py-1.5 text-[11px] font-semibold min-h-[34px] truncate text-muted';
+        ? 'sort-btn flex-1 rounded-lg py-2 text-xs font-semibold min-h-[42px] truncate surface-card shadow-xs text-main'
+        : 'sort-btn flex-1 rounded-lg py-2 text-xs font-semibold min-h-[42px] truncate text-muted';
     }
 
     if (state.filterWallet !== 'all') {
@@ -1873,8 +1875,8 @@
       const isActive = btn.dataset.filter === state.filterType;
       btn.setAttribute('aria-pressed', String(isActive));
       btn.className = isActive
-        ? 'filter-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[40px] surface-card shadow-xs text-main'
-        : 'filter-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[40px] text-muted';
+        ? 'filter-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px] surface-card shadow-xs text-main'
+        : 'filter-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px] text-muted';
     }
   }
 
@@ -2365,7 +2367,7 @@
     title.textContent = `${formatThaiDateHeading(state.selectedCalDate)} (${dayList.length} รายการ)`;
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
-    closeBtn.className = 'text-xs font-semibold text-muted px-2 py-0.5 rounded-lg';
+    closeBtn.className = 'text-xs font-semibold text-muted px-3 py-1.5 rounded-xl border surface-card min-h-[38px]';
     closeBtn.textContent = 'ปิด';
     closeBtn.addEventListener('click', () => {
       state.selectedCalDate = null;
@@ -2577,7 +2579,7 @@
 
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
-      editBtn.className = 'rounded-lg border surface-card px-2 py-1 text-[11px] font-semibold text-muted min-h-[32px]';
+      editBtn.className = 'rounded-xl border surface-card px-3 py-1.5 text-xs font-semibold text-muted min-h-[40px]';
       editBtn.textContent = 'แก้';
       editBtn.addEventListener('click', () => openWalletModal(w));
 
@@ -2693,8 +2695,8 @@
       const active = btn.dataset.walletSubtab === state.walletSubtab;
       btn.setAttribute('aria-pressed', String(active));
       btn.className = active
-        ? 'wallet-subtab-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[40px] truncate surface-card shadow-xs text-main'
-        : 'wallet-subtab-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[40px] truncate text-muted';
+        ? 'wallet-subtab-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px] truncate surface-card shadow-xs text-main'
+        : 'wallet-subtab-btn flex-1 rounded-xl py-2 text-xs font-semibold min-h-[44px] truncate text-muted';
     }
 
     const map = {
@@ -2770,13 +2772,13 @@
 
       const depositBtn = document.createElement('button');
       depositBtn.type = 'button';
-      depositBtn.className = 'rounded-xl btn-accent px-2.5 py-1.5 text-xs font-semibold min-h-[34px] whitespace-nowrap';
+      depositBtn.className = 'rounded-xl btn-accent px-3 py-1.5 text-xs font-semibold min-h-[40px] whitespace-nowrap';
       depositBtn.textContent = done ? '✓ ครบแล้ว' : '+ เติม';
       depositBtn.addEventListener('click', () => openGoalDepositModal(g));
 
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
-      editBtn.className = 'rounded-xl border surface-card px-2 py-1.5 text-[11px] font-semibold text-muted min-h-[34px]';
+      editBtn.className = 'rounded-xl border surface-card px-3 py-1.5 text-xs font-semibold text-muted min-h-[40px]';
       editBtn.textContent = 'แก้';
       editBtn.addEventListener('click', () => openGoalModal(g));
 
@@ -2813,8 +2815,8 @@
       const active = (btn.dataset.debtFilter || 'open') === state.debtFilter;
       btn.setAttribute('aria-pressed', String(active));
       btn.className = active
-        ? 'debt-filter-btn flex-1 rounded-lg py-1.5 text-xs font-semibold min-h-[36px] surface-card shadow-xs text-main'
-        : 'debt-filter-btn flex-1 rounded-lg py-1.5 text-xs font-semibold min-h-[36px] text-muted';
+        ? 'debt-filter-btn flex-1 rounded-lg py-2 text-xs font-semibold min-h-[42px] surface-card shadow-xs text-main'
+        : 'debt-filter-btn flex-1 rounded-lg py-2 text-xs font-semibold min-h-[42px] text-muted';
     }
 
     const list = state.debtFilter === 'all'
@@ -2870,8 +2872,8 @@
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.className = d.settled
-        ? 'rounded-xl border surface-card px-2 py-1.5 text-[11px] font-semibold text-muted min-h-[34px]'
-        : 'rounded-xl btn-accent px-2.5 py-1.5 text-[11px] font-semibold min-h-[34px] whitespace-nowrap';
+        ? 'rounded-xl border surface-card px-3 py-1.5 text-xs font-semibold text-muted min-h-[40px]'
+        : 'rounded-xl btn-accent px-3 py-1.5 text-xs font-semibold min-h-[40px] whitespace-nowrap';
       toggleBtn.textContent = d.settled ? 'คืนค่า' : '✓ เคลียร์';
       toggleBtn.addEventListener('click', () => {
         d.settled = !d.settled;
@@ -3057,7 +3059,7 @@
       const shortLabel = parsed.sub || parsed.main;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'shrink-0 inline-flex items-center gap-1.5 rounded-2xl border surface-card px-3 py-1.5 text-xs font-semibold text-main min-h-[38px] shadow-xs';
+      btn.className = 'shrink-0 inline-flex items-center gap-1.5 rounded-2xl border surface-card px-3.5 py-2 text-xs sm:text-sm font-semibold text-main min-h-[44px] shadow-xs';
       btn.textContent = `${meta.icon} ${shortLabel}`;
       btn.addEventListener('click', () => openAddTransaction('expense', { presetCategory: catPath }));
       return btn;
@@ -3107,8 +3109,8 @@
       btn.type = 'button';
       btn.setAttribute('aria-pressed', String(active));
       btn.className = active
-        ? 'rounded-xl btn-accent px-3 py-1.5 text-xs font-semibold min-h-[36px] shadow-xs'
-        : 'rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[36px]';
+        ? 'rounded-xl btn-accent px-3.5 py-2 text-xs sm:text-sm font-semibold min-h-[42px] shadow-xs'
+        : 'rounded-xl border surface-subtle px-3.5 py-2 text-xs sm:text-sm font-semibold text-main min-h-[42px]';
       btn.textContent = `${w.icon} ${w.name}`;
       btn.addEventListener('click', () => {
         selectEl.value = w.name;
@@ -3217,8 +3219,8 @@
       btn.type = 'button';
       btn.setAttribute('aria-pressed', String(active));
       btn.className = active
-        ? 'rounded-xl btn-accent px-3 py-1.5 text-xs font-semibold min-h-[34px]'
-        : 'rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[34px]';
+        ? 'rounded-xl btn-accent px-3.5 py-2 text-xs sm:text-sm font-semibold min-h-[42px]'
+        : 'rounded-xl border surface-subtle px-3.5 py-2 text-xs sm:text-sm font-semibold text-main min-h-[42px]';
       btn.textContent = labelText;
       btn.addEventListener('click', () => {
         const nextSub = state.selectedSubcategory === subVal ? '' : subVal;
@@ -3269,15 +3271,15 @@
 
       const label = document.createElement('label');
       label.htmlFor = inputId;
-      label.className = 'radio-card-label cat-card flex min-h-[64px] w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border px-1 py-2 text-center';
+      label.className = 'radio-card-label cat-card flex min-h-[70px] w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 py-2.5 text-center';
 
       const iconSpan = document.createElement('span');
-      iconSpan.className = 'text-xl leading-none';
+      iconSpan.className = 'text-2xl leading-none';
       iconSpan.setAttribute('aria-hidden', 'true');
       iconSpan.textContent = cat.icon;
 
       const textSpan = document.createElement('span');
-      textSpan.className = 'w-full truncate text-[11px] font-semibold text-main leading-tight';
+      textSpan.className = 'w-full truncate text-xs font-semibold text-main leading-tight';
       textSpan.textContent = cat.label || cat.id;
 
       label.append(iconSpan, textSpan);
@@ -3497,8 +3499,8 @@
     const yesterday = getOffsetLocalISO(-1);
     const current = els.txDate.value;
 
-    const activeCls = 'rounded-lg btn-accent px-2.5 py-1 text-xs font-semibold min-h-[32px]';
-    const idleCls = 'rounded-lg border surface-subtle px-2.5 py-1 text-xs font-semibold text-main min-h-[32px]';
+    const activeCls = 'rounded-xl btn-accent px-3.5 py-1.5 text-xs font-semibold min-h-[40px]';
+    const idleCls = 'rounded-xl border surface-subtle px-3.5 py-1.5 text-xs font-semibold text-main min-h-[40px]';
 
     els.dateTodayBtn.className = current === today ? activeCls : idleCls;
     els.dateYesterdayBtn.className = current === yesterday ? activeCls : idleCls;
@@ -3528,8 +3530,8 @@
       btn.type = 'button';
       btn.setAttribute('aria-pressed', String(active));
       btn.className = active
-        ? 'rounded-xl btn-accent px-2.5 py-1 text-[11px] font-semibold min-h-[30px]'
-        : 'rounded-xl border surface-subtle px-2.5 py-1 text-[11px] font-semibold text-main min-h-[30px]';
+        ? 'rounded-xl btn-accent px-3 py-1.5 text-xs font-semibold min-h-[40px]'
+        : 'rounded-xl border surface-subtle px-3 py-1.5 text-xs font-semibold text-main min-h-[40px]';
       btn.textContent = tag;
       btn.addEventListener('click', () => toggleTagInNote(tag));
       return btn;
@@ -3561,6 +3563,8 @@
     els.txDuplicateBtn.hidden = true;
     els.txDeleteBtn.hidden = true;
     els.txAmountCalcPreview.hidden = true;
+    els.calcOpsRow.hidden = true;
+    els.toggleCalcOpsBtn.setAttribute('aria-expanded', 'false');
     els.txNoteSuggestBtn.hidden = true;
     populateNoteDatalist();
     renderTxTagChips();
@@ -3599,6 +3603,8 @@
     els.txDuplicateBtn.hidden = false;
     els.txDeleteBtn.hidden = false;
     els.txAmountCalcPreview.hidden = true;
+    els.calcOpsRow.hidden = true;
+    els.toggleCalcOpsBtn.setAttribute('aria-expanded', 'false');
     els.txNoteSuggestBtn.hidden = true;
     populateNoteDatalist();
     renderTxTagChips();
@@ -4470,16 +4476,14 @@
       if (els.typeTransfer.checked) syncTransactionTypeUI('transfer');
     });
 
-    els.quickAmountRow.addEventListener('click', (event) => {
-      const btn = event.target.closest('button');
-      if (!btn) return;
-      if (btn.dataset.clearAmount === 'true') {
-        els.txAmount.value = '';
-        updateAmountCalcPreview();
-        clearFieldError(els.txAmount, els.txAmountError);
-        els.txAmount.focus();
-        return;
-      }
+    els.toggleCalcOpsBtn.addEventListener('click', () => {
+      const nextOpen = els.calcOpsRow.hidden;
+      els.calcOpsRow.hidden = !nextOpen;
+      els.toggleCalcOpsBtn.setAttribute('aria-expanded', String(nextOpen));
+      els.txAmount.focus();
+    });
+
+    const handleCalcButton = (btn) => {
       if (btn.dataset.calcOp) {
         const op = btn.dataset.calcOp;
         const curr = els.txAmount.value.trim();
@@ -4498,6 +4502,22 @@
         } else {
           validateAmountField();
         }
+      }
+    };
+
+    els.calcOpsRow.addEventListener('click', (event) => {
+      const btn = event.target.closest('button');
+      if (btn) handleCalcButton(btn);
+    });
+
+    els.quickAmountRow.addEventListener('click', (event) => {
+      const btn = event.target.closest('button');
+      if (!btn || btn === els.toggleCalcOpsBtn) return;
+      if (btn.dataset.clearAmount === 'true') {
+        els.txAmount.value = '';
+        updateAmountCalcPreview();
+        clearFieldError(els.txAmount, els.txAmountError);
+        els.txAmount.focus();
         return;
       }
       const delta = Number(btn.dataset.addAmount);
@@ -4524,6 +4544,10 @@
     els.txAmount.addEventListener('input', () => {
       const cleaned = els.txAmount.value.replace(/[^\d.,+\-*/×÷\s]/g, '');
       if (cleaned !== els.txAmount.value) els.txAmount.value = cleaned;
+      if (/[+\-*/×÷]/.test(els.txAmount.value.replace(/^-/, '')) && els.calcOpsRow.hidden) {
+        els.calcOpsRow.hidden = false;
+        els.toggleCalcOpsBtn.setAttribute('aria-expanded', 'true');
+      }
       updateAmountCalcPreview();
       if (els.txAmount.getAttribute('aria-invalid') === 'true') validateAmountField();
     });
